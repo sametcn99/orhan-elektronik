@@ -4,12 +4,12 @@ import {
   AnimatePresence,
   type MotionValue,
   motion,
+  useMotionValue,
   useMotionValueEvent,
-  useScroll,
   useTransform,
 } from 'motion/react'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { sectionIds } from '@/data/constants'
 import aydinlatma from '../../../public/hero/aydinlatma.webp'
 import aydinlatmaPortrait from '../../../public/hero/aydinlatma-portrait.webp'
@@ -55,9 +55,13 @@ const titleMotion = {
 const ease = [0.22, 1, 0.36, 1] as const
 
 function trackBounds(element: HTMLElement) {
+  const track = element.getBoundingClientRect()
+  const frame =
+    element.firstElementChild?.getBoundingClientRect().height ?? track.height
   return {
-    start: window.scrollY + element.getBoundingClientRect().top,
-    distance: element.offsetHeight - document.documentElement.clientHeight,
+    start: window.scrollY + track.top,
+    distance: Math.max(0, track.height - frame),
+    frame,
   }
 }
 
@@ -155,41 +159,49 @@ function autoScroll(element: HTMLElement) {
 function SceneTitle({
   scene,
   tint,
+  mobileBox,
 }: {
   scene: (typeof scenes)[number]
   tint?: MotionValue<number>
+  mobileBox?: MotionValue<string>
 }) {
-  const mask = `letters-${scene.title}`
+  const gradient = `letters-${scene.title}-ink`
+  // Keep the same SVG through hydration so its entrance plays only once.
+  // On phones zoom the vector drawing instead of a large, clipped texture.
   return (
-    <svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
+    <motion.svg
+      viewBox={mobileBox ?? '0 0 1000 250'}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      overflow={mobileBox ? 'visible' : 'hidden'}
+    >
       <defs>
-        <clipPath id={mask}>
-          <text
-            x="0"
-            y="242"
-            fontSize="214"
-            textLength="1000"
-            lengthAdjust="spacingAndGlyphs"
-          >
-            {scene.title}
-          </text>
-        </clipPath>
-        <linearGradient id={`${mask}-ink`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient
+          id={gradient}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="250"
+        >
           <stop stopColor="#fff9ea" offset="0%" stopOpacity=".99" />
           <stop stopColor="#fff6df" offset="57%" stopOpacity=".89" />
           <stop stopColor="#ffd192" offset="100%" stopOpacity=".66" />
         </linearGradient>
       </defs>
-      <g clipPath={`url(#${mask})`}>
-        <motion.rect
-          style={{ opacity: tint }}
-          width="1000"
-          height="250"
-          fill={`url(#${mask}-ink)`}
-          className={styles.ink}
-        />
-      </g>
-    </svg>
+      <motion.text
+        x="0"
+        y="242"
+        fontSize="214"
+        textLength="1000"
+        lengthAdjust="spacingAndGlyphs"
+        fill={`url(#${gradient})`}
+        className={styles.ink}
+        style={{ opacity: tint }}
+      >
+        {scene.title}
+      </motion.text>
+    </motion.svg>
   )
 }
 
@@ -207,24 +219,66 @@ export function HeroSection() {
     )
   }
   const [reduced, setReduced] = useState(true)
+  const [mobile, setMobile] = useState(false)
+  useEffect(() => {
+    const query = window.matchMedia('(pointer: coarse), (max-width: 890px)')
+    const update = () => setMobile(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(false)
   const [ready, setReady] = useState<number[]>([])
   const [through, setThrough] = useState(0)
-  // First half of this timeline is the pinned sequence. The second half
-  // starts exactly when the bottom of the track reaches the viewport.
-  const { scrollYProgress: timeline } = useScroll({
-    target: hero,
-    offset: ['start start', 'end end', 'end start'],
-  })
-  const position = useTransform(timeline, [0, 0.5], [0, scenes.length])
+  const position = useMotionValue(0)
+  const scrollYProgress = useMotionValue(0)
   const sceneIndex = useTransform(position, sceneAt)
   const fill = useTransform(position, (value) => value - sceneAt(value))
-  const scrollYProgress = useTransform(timeline, [0.5, 1], [0, 1])
+
+  useLayoutEffect(() => {
+    const element = hero.current
+    const panel = element?.firstElementChild
+    if (!element || !panel) return
+    let bounds = trackBounds(element)
+    // The native sticky offset is defined by these two boxes, independent
+    // of visualViewport.height. Only remeasure when the boxes actually resize.
+    const sync = () => {
+      const { start, distance, frame } = bounds
+      const offset = Math.max(0, window.scrollY - start)
+      position.set(
+        distance ? Math.min(1, offset / distance) * scenes.length : 0,
+      )
+      scrollYProgress.set(
+        frame ? Math.min(1, Math.max(0, (offset - distance) / frame)) : 0,
+      )
+    }
+    const observer = new ResizeObserver(() => {
+      bounds = trackBounds(element)
+      sync()
+    })
+    observer.observe(element)
+    observer.observe(panel)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+    }
+  }, [position, scrollYProgress])
+
   const zoom = useTransform(
     scrollYProgress,
     [0, 0.2, 0.42, 0.62, 0.82, 1],
     [1, 1.28, 2.55, 4.9, 7.6, 10],
+  )
+  // Preserve the 50% / 68% focal point of the desktop title.
+  const mobileBox = useTransform(zoom, (scale) => {
+    const size = 1 / scale
+    return `${500 * (1 - size)} ${170 * (1 - size)} ${1000 * size} ${250 * size}`
+  })
+  const titleOverflow = useTransform(scrollYProgress, (v) =>
+    v > 0 ? ('visible' as const) : ('hidden' as const),
   )
   const fade = useTransform(
     scrollYProgress,
@@ -385,7 +439,13 @@ export function HeroSection() {
           </motion.div>
           <motion.div
             className={styles.title}
-            style={reduced ? {} : { scale: zoom, opacity: fade }}
+            style={
+              reduced
+                ? {}
+                : mobile
+                  ? { overflow: titleOverflow, opacity: fade }
+                  : { scale: zoom, opacity: fade }
+            }
             aria-hidden="true"
           >
             <AnimatePresence initial={false} custom={direction}>
@@ -398,7 +458,11 @@ export function HeroSection() {
                 exit={reduced ? undefined : 'exit'}
                 transition={{ duration: reduced ? 0 : 0.62, ease }}
               >
-                <SceneTitle scene={scene} tint={reduced ? undefined : tint} />
+                <SceneTitle
+                  scene={scene}
+                  tint={reduced ? undefined : tint}
+                  mobileBox={mobile && !reduced ? mobileBox : undefined}
+                />
               </motion.div>
             </AnimatePresence>
           </motion.div>

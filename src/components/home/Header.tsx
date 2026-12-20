@@ -88,13 +88,10 @@ export function Header() {
     function chosen(e: MouseEvent) {
       if (e.target instanceof Element && e.target.closest('a')) close()
     }
-    const hero = document.getElementById(sectionIds.hero)
+    const hero = document.getElementById(sectionIds.hero)?.firstElementChild
     function sync() {
       setAtTop(
-        hero
-          ? hero.getBoundingClientRect().bottom >=
-              document.documentElement.clientHeight - 32
-          : window.scrollY < 32,
+        hero ? hero.getBoundingClientRect().top >= -32 : window.scrollY < 32,
       )
     }
     const desktop = window.matchMedia('(min-width: 891px)')

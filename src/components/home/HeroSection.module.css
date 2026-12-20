@@ -37,12 +37,17 @@
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .sequence {
-    min-height: calc(100dvh + 200svh);
+    /* Keep the sticky travel fixed when browser chrome retracts. The
+       photograph fills the largest viewport, the controls fit the smallest. */
+    min-height: calc(100lvh + 200svh);
   }
   .sequence .hero {
     position: sticky;
     top: 0;
-    min-height: 100dvh;
+    min-height: 100lvh;
+  }
+  .sequence .content {
+    margin-bottom: calc(100lvh - 100svh);
   }
 }
 
