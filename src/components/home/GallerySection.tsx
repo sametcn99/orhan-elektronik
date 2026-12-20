@@ -10,6 +10,7 @@ import { type Category, categories, fullArchive } from '@/data/applications'
 import { sectionIds } from '@/data/constants'
 import styles from './GallerySection.module.css'
 import { coverSizes } from './galleryPreview'
+import { useGalleryRows } from './useGalleryRows'
 
 const loadViewer = () => import('./GalleryViewer')
 const GalleryViewer = dynamic(loadViewer, {
@@ -33,6 +34,7 @@ export function GallerySection() {
   const { section, near } = useSectionPhotos()
   const quiet = useQuietMotion()
   const [selection, setSelection] = useState<Selection | null>(null)
+  const { grid, loop } = useGalleryRows(Boolean(selection))
 
   useEffect(() => {
     if (near && !saveData()) void loadViewer().catch(() => {})
@@ -56,7 +58,7 @@ export function GallerySection() {
       id={sectionIds.gallery}
       aria-labelledby="gallery-title"
     >
-      <div className="site-width">
+      <div className={`site-width ${styles.content}`}>
         <div className={styles.heading}>
           <h2 id="gallery-title" className="section-title">
             Uygulamalarımız
@@ -85,7 +87,11 @@ export function GallerySection() {
             </svg>
           </button>
         </div>
-        <div className={styles.selection}>
+        <div
+          className={styles.selection}
+          ref={grid}
+          data-loop={loop ? '' : undefined}
+        >
           {categories.map((category, i) => {
             const photo = category.photos[0]
             return (
@@ -103,7 +109,7 @@ export function GallerySection() {
                 onClick={(e) => open(category, e.currentTarget)}
                 initial={false}
                 whileInView={
-                  quiet ? undefined : { y: [16, 0], opacity: [0.72, 1] }
+                  quiet || loop ? undefined : { y: [16, 0], opacity: [0.72, 1] }
                 }
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{

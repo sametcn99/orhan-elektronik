@@ -4,7 +4,7 @@ export function coverSizes(index: number) {
     index === 0 || index === 8
       ? '(max-width: 1655px) 24vw, 386px'
       : '(max-width: 1655px) 16vw, 252px'
-  return `(max-width: 620px) 45vw, (max-width: 1020px) ${tablet}, ${desktop}`
+  return `(max-width: 620px) clamp(148px, 48vw, 248px), (max-width: 1020px) ${tablet}, ${desktop}`
 }
 
 // Match the CSS column count, including small collections and the
