@@ -41,6 +41,7 @@ export function ServicesSection() {
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let lastOffset = -1
+    let inset = 0
     let frame = 0
     let disposed = false
     function render() {
@@ -53,6 +54,9 @@ export function ServicesSection() {
       if (offset === lastOffset) return
       lastOffset = offset
       row.style.transform = `translate3d(${-offset}px,0,0)`
+      // Only fade an edge once a card actually extends beyond the screen.
+      root.toggleAttribute('data-clip-left', offset > inset)
+      root.toggleAttribute('data-clip-right', travel.current - offset > inset)
     }
 
     const measure = () => {
@@ -71,12 +75,16 @@ export function ServicesSection() {
         panel.offsetHeight > window.innerHeight - HEADER_HEIGHT + 1
       ) {
         root.removeAttribute('data-sticky')
+        root.removeAttribute('data-clip-left')
+        root.removeAttribute('data-clip-right')
         root.style.removeProperty('height')
         row.style.removeProperty('transform')
         lastOffset = -1
         travel.current = 0
         return
       }
+      inset = (panel.clientWidth - row.clientWidth) / 2
+      lastOffset = -1
       travel.current = distance
       // Sticky ends when the last image reaches the right content margin.
       root.style.height = `${panel.offsetHeight + distance}px`

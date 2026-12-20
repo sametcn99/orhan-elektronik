@@ -39,6 +39,31 @@
     font-size: clamp(2rem, 8.3vw, 3rem);
     margin-bottom: clamp(1.5rem, 4svh, 2.5rem);
   }
+  .services[data-sticky] .stage h2 {
+    position: relative;
+    z-index: 2;
+  }
+  .services[data-sticky] .stage::before,
+  .services[data-sticky] .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: min(9vw, 44px);
+    pointer-events: none;
+    background: var(--paper);
+    mask-image: linear-gradient(to right, black, #0005 50%, transparent);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .services[data-sticky] .stage::after {
+    inset-inline: auto 0;
+    transform: scaleX(-1);
+  }
+  .services[data-clip-left] .stage::before,
+  .services[data-clip-right] .stage::after {
+    opacity: 1;
+  }
   .services[data-sticky] .track {
     --cover-height: min(47svh, 96vw);
   }
