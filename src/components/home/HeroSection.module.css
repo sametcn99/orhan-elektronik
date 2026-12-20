@@ -36,14 +36,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .sequence {
-    /* Keep the sticky travel fixed when browser chrome retracts. The
+  @media not all and (pointer: coarse) {
+    .sequence {
+      /* Keep the sticky travel fixed when browser chrome retracts. The
        photograph fills the largest viewport, the controls fit the smallest. */
-    min-height: calc(100lvh + 200svh);
+      min-height: calc(100lvh + 200svh);
+    }
+    .sequence .hero {
+      position: sticky;
+      top: 0;
+    }
   }
   .sequence .hero {
-    position: sticky;
-    top: 0;
     min-height: 100lvh;
   }
   .sequence .content {
@@ -200,7 +204,7 @@
   animation: print 0.85s ease-out;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .title svg {
+  .title svg:not([data-outlined]) {
     animation: uncover 0.68s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes uncover {

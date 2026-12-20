@@ -18,6 +18,7 @@ import elektrikPortrait from '../../../public/hero/elektrik-portrait.webp'
 import guvenlik from '../../../public/hero/guvenlik.webp'
 import guvenlikPortrait from '../../../public/hero/guvenlik-portrait.webp'
 import styles from './HeroSection.module.css'
+import { mobileHero } from './mobileHero'
 
 const scenes = [
   {
@@ -65,7 +66,7 @@ function trackBounds(element: HTMLElement) {
   }
 }
 
-// Both autoplay and gestures move the same native scroll position. Only drive
+// On desktop, both autoplay and gestures move the same native scroll position. Only drive
 // the pinned part of the track, and yield immediately to other scroll sources.
 function autoScroll(element: HTMLElement) {
   const listeners = new AbortController()
@@ -154,26 +155,63 @@ function autoScroll(element: HTMLElement) {
   }
 }
 
+// AYDINLATMA outlined from src/fonts/anton-latin.woff2 with its kerning,
+// 214px on the same 1000 × 250 grid. No font layout during the zoom.
+const lightingOutline =
+  'M3.17 242 21.12 58.09H84.18L101.82 242H66.65L64.01 212.32H41.61L39.29 242ZM44.25 182.96H61.15L53.02 89.44H51.33ZM130.65 242V181.5L100.97 58.09H137.83L148.18 120.37L158.53 58.09H195.29L165.72 181.5V242ZM204.69 242V58.09H255.81Q275.88 58.09 286.02 69.12Q296.16 80.14 296.16 101.35V187.46Q296.16 213.58 286.91 227.79Q277.67 242 254.54 242ZM242.08 209.5H248.52Q258.77 209.5 258.77 199.68V104.8Q258.77 95.61 256.28 92.94Q253.8 90.28 246.2 90.28H242.08ZM309.67 242V58.09H345.59V242ZM360.37 242V58.09H398.61L415.72 146.18V58.09H451.63V242H415.29L396.7 150.05V242ZM468.1 242V58.09H505.28V210.65H543.51V242ZM549.01 242 566.96 58.09H630.02L647.66 242H612.48L609.84 212.32H587.45L585.13 242ZM590.09 182.96H606.99L598.86 89.44H597.17ZM672.26 242V93.41H650.19V58.09H731.52V93.41H709.44V242ZM741.87 242V58.09H798.48L814.11 170.21L829.64 58.09H886.78V242H852.77V109.5L831.43 242H798.06L775.45 109.5V242ZM898.18 242 916.14 58.09H979.19L996.83 242H961.66L959.02 212.32H936.63L934.31 242ZM939.27 182.96H956.17L948.04 89.44H946.35Z'
+
+function LightingTitle({
+  zoom,
+  tint,
+  fill,
+}: {
+  zoom: MotionValue<number>
+  tint?: MotionValue<number>
+  fill: string
+}) {
+  const path = useRef<SVGPathElement>(null)
+  useLayoutEffect(() => {
+    const draw = (scale: number) => {
+      // Keep the same focal point as the desktop title (50%, 68%).
+      path.current?.setAttribute(
+        'transform',
+        `translate(500 170) scale(${scale}) translate(-500 -170)`,
+      )
+    }
+    draw(zoom.get())
+    return zoom.on('change', draw)
+  }, [zoom])
+  return (
+    <motion.path
+      ref={path}
+      fill={fill}
+      d={lightingOutline}
+      style={{ opacity: tint }}
+    />
+  )
+}
+
 // The translucent glyphs reveal the actual photograph underneath, so the
 // browser only fetches each frame once. Stretch only the lettering.
 function SceneTitle({
   scene,
   tint,
-  mobileBox,
+  mobileZoom,
 }: {
   scene: (typeof scenes)[number]
   tint?: MotionValue<number>
-  mobileBox?: MotionValue<string>
+  mobileZoom?: MotionValue<number>
 }) {
   const gradient = `letters-${scene.title}-ink`
   // Keep the same SVG through hydration so its entrance plays only once.
   // On phones zoom the vector drawing instead of a large, clipped texture.
   return (
     <motion.svg
-      viewBox={mobileBox ?? '0 0 1000 250'}
+      viewBox="0 0 1000 250"
+      data-outlined={mobileZoom ? true : undefined}
       preserveAspectRatio="none"
       aria-hidden="true"
-      overflow={mobileBox ? 'visible' : 'hidden'}
+      overflow={mobileZoom ? 'visible' : 'hidden'}
     >
       <defs>
         <linearGradient
@@ -189,18 +227,26 @@ function SceneTitle({
           <stop stopColor="#ffd192" offset="100%" stopOpacity=".66" />
         </linearGradient>
       </defs>
-      <motion.text
-        x="0"
-        y="242"
-        fontSize="214"
-        textLength="1000"
-        lengthAdjust="spacingAndGlyphs"
-        fill={`url(#${gradient})`}
-        className={styles.ink}
-        style={{ opacity: tint }}
-      >
-        {scene.title}
-      </motion.text>
+      {mobileZoom ? (
+        <LightingTitle
+          zoom={mobileZoom}
+          tint={tint}
+          fill={`url(#${gradient})`}
+        />
+      ) : (
+        <motion.text
+          x="0"
+          y="242"
+          fontSize="214"
+          textLength="1000"
+          lengthAdjust="spacingAndGlyphs"
+          fill={`url(#${gradient})`}
+          className={styles.ink}
+          style={{ opacity: tint }}
+        >
+          {scene.title}
+        </motion.text>
+      )}
     </motion.svg>
   )
 }
@@ -219,9 +265,10 @@ export function HeroSection() {
     )
   }
   const [reduced, setReduced] = useState(true)
+  const controller = useRef<ReturnType<typeof mobileHero> | null>(null)
   const [mobile, setMobile] = useState(false)
   useEffect(() => {
-    const query = window.matchMedia('(pointer: coarse), (max-width: 890px)')
+    const query = window.matchMedia('(pointer: coarse)')
     const update = () => setMobile(query.matches)
     update()
     query.addEventListener('change', update)
@@ -246,9 +293,10 @@ export function HeroSection() {
     const sync = () => {
       const { start, distance, frame } = bounds
       const offset = Math.max(0, window.scrollY - start)
-      position.set(
-        distance ? Math.min(1, offset / distance) * scenes.length : 0,
-      )
+      if (!mobile)
+        position.set(
+          distance ? Math.min(1, offset / distance) * scenes.length : 0,
+        )
       scrollYProgress.set(
         frame ? Math.min(1, Math.max(0, (offset - distance) / frame)) : 0,
       )
@@ -265,18 +313,13 @@ export function HeroSection() {
       observer.disconnect()
       window.removeEventListener('scroll', sync)
     }
-  }, [position, scrollYProgress])
+  }, [mobile, position, scrollYProgress])
 
   const zoom = useTransform(
     scrollYProgress,
     [0, 0.2, 0.42, 0.62, 0.82, 1],
     [1, 1.28, 2.55, 4.9, 7.6, 10],
   )
-  // Preserve the 50% / 68% focal point of the desktop title.
-  const mobileBox = useTransform(zoom, (scale) => {
-    const size = 1 / scale
-    return `${500 * (1 - size)} ${170 * (1 - size)} ${1000 * size} ${250 * size}`
-  })
   const titleOverflow = useTransform(scrollYProgress, (v) =>
     v > 0 ? ('visible' as const) : ('hidden' as const),
   )
@@ -333,8 +376,19 @@ export function HeroSection() {
   }, [sceneIndex])
 
   useEffect(() => {
-    if (playing && hero.current) return autoScroll(hero.current)
-  }, [playing])
+    if (!mobile || reduced || !hero.current) return
+    const driver = mobileHero(hero.current, position, scenes.length, sceneMs)
+    controller.current = driver
+    return () => {
+      driver.dispose()
+      controller.current = null
+    }
+  }, [mobile, reduced, position])
+
+  useEffect(() => {
+    if (mobile) controller.current?.setPlaying(playing)
+    else if (playing && hero.current) return autoScroll(hero.current)
+  }, [mobile, playing])
 
   // Allow the second frame to decode before fetching the last one.
   // A direct gesture always takes precedence over the idle callback.
@@ -353,6 +407,11 @@ export function HeroSection() {
     show(index)
     const element = hero.current
     if (reduced || !element) return
+    if (mobile) {
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
+      position.set(index)
+      return
+    }
     const { start, distance } = trackBounds(element)
     if (distance <= 0) return
     const top = Math.ceil(start + (distance * index) / scenes.length)
@@ -461,7 +520,11 @@ export function HeroSection() {
                 <SceneTitle
                   scene={scene}
                   tint={reduced ? undefined : tint}
-                  mobileBox={mobile && !reduced ? mobileBox : undefined}
+                  mobileZoom={
+                    mobile && !reduced && scene.title === 'AYDINLATMA'
+                      ? zoom
+                      : undefined
+                  }
                 />
               </motion.div>
             </AnimatePresence>
