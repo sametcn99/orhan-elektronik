@@ -1,4 +1,6 @@
-export const SITE_URL = 'https://www.orhanelektronikbilgisayar.com'
+import { colors } from './colors'
+
+export const SITE_URL = 'https://orhanelektronikbilgisayar.com'
 
 export const SITE_NAME = 'Orhan Elektrik Elektronik'
 
@@ -41,8 +43,8 @@ export const businessInfo = {
     addressCountry: 'TR',
   },
   geo: {
-    latitude: '39.90173',
-    longitude: '32.87633',
+    latitude: '39.9017299',
+    longitude: '32.8763315',
   },
   image: `${SITE_URL}/icons/icon-512x512.png`,
   logo: `${SITE_URL}/icons/icon-512x512.png`,
@@ -64,14 +66,14 @@ export const businessInfo = {
     },
   ],
   sameAs: ['https://www.instagram.com/orhan.elektrik.elektronik/'],
-  areaServed: {
-    type: 'City',
-    name: 'Ankara',
-  },
+  areaServed: [
+    { '@type': 'City', name: 'Ankara' },
+    { '@type': 'Country', name: 'Türkiye' },
+  ],
 }
 
 export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/orhan.elektrik.elektronik/',
 }
 
-export const THEME_COLOR = '#0891b2'
+export const THEME_COLOR = colors.night

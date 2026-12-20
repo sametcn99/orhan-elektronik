@@ -1,483 +1,441 @@
-import {
-  Build as BuildIcon,
-  Cable as CableIcon,
-  Doorbell as DoorbellIcon,
-  ElectricalServices as ElectricalIcon,
-  EnergySavingsLeaf as EnergyLeafIcon,
-  Home as HomeIcon,
-  Lightbulb as LightbulbIcon,
-  SatelliteAlt as SatelliteIcon,
-  Security as SecurityIcon,
-  Shield as ShieldIcon,
-} from '@mui/icons-material'
 import type { Service } from './constants'
+import { cards } from './serviceCards'
 
 export const services: Service[] = [
   {
-    slug: 'garantili-servis',
+    ...cards['garantili-servis'],
     title: 'Garantili Servis',
     description:
-      'Orhan Elektrik Elektronik olarak tüm marka ve modellerde arıza tespiti, kalıcı onarım ve orijinal yedek parça kullanımıyla garanti kapsamında güvenilir bir servis deneyimi sunuyoruz. Süreci şeffaf yönetiyor, teslim sonrası performans testleri ile cihazlarınızı güvenle kullanmanızı sağlıyoruz.',
-    summary:
-      'Arıza tespitten teslim sonrası testlere kadar şeffaf, belgeli ve garanti kapsamında servis.',
-    icon: ShieldIcon,
-    color: '#06b6d4',
+      'Cihazın arızasını ölçümle belirler, garanti kapsamında yapılabilecek işlemleri açıklarız. Onarım tamamlandığında cihazı test eder ve yapılan işlemleri servis raporuna kaydederiz.',
+    summary: 'Arıza tespiti, garanti kapsamı ve onarım sonrası testler.',
     highlights: [
-      'Orijinal yedek parça ve üretici standartları',
-      'Saha ve atölye içi test raporları',
-      'Hızlı parça temini ve geçici çözüm planları',
+      'Garanti kapsamının kontrolü',
+      'Orijinal yedek parçayla onarım',
+      'Yerinde ve atölyede test',
     ],
     subServices: [
       {
-        title: 'Arıza Tespiti ve Raporlama',
+        title: 'Arıza tespiti ve raporlama',
         description:
-          'Cihaz ve sistemlerinizi detaylı testlerle analiz ediyor, ölçüm sonuçlarını raporluyoruz.',
+          'Cihazı test eder, arızaya hangi parçanın yol açtığını gösteririz.',
         outcomes: [
-          'Kapsamlı arıza kök neden analizi',
-          'Fotoğraflı ve ölçümlü servis raporu',
-          'Düzeltici aksiyon planı ve tahmini süre',
+          'Ölçüm sonuçları',
+          'Fotoğraflı servis raporu',
+          'Onarım planı ve tahmini süre',
         ],
       },
       {
-        title: 'Garanti Kapsamlı Onarım',
+        title: 'Garanti kapsamında onarım',
         description:
-          'Üretici önerilerine uygun parça değişimi, kalibrasyon ve fonksiyon testleri yapıyoruz.',
+          'Arızalı parçayı değiştirir, cihazı üreticinin belirttiği değerlere göre ayarlarız.',
         outcomes: [
-          'Orijinal yedek parça kullanımı',
-          'Fonksiyon ve güvenlik test protokolleri',
-          'Teslim sonrası 3-6 ay ek hizmet garantisi',
+          'Değişen parçaların kaydı',
+          'İşlev ve güvenlik testleri',
+          'Garanti kapsamı ve süresi',
         ],
       },
       {
-        title: 'Yerinde Destek ve Devreye Alma',
+        title: 'Yerinde destek ve devreye alma',
         description:
-          'Saha ekibimizle yerinde müdahale, geçici çözüm ve devreye alma süreçlerini yönetiyoruz.',
+          'Onarılan cihazı kullanıldığı yerde çalıştırır ve ayarlarını gösteririz.',
         outcomes: [
-          'Minimum kesinti ile devreye alma',
-          'Yedekleme ve geçici çözüm senaryoları',
-          'Kullanıcı eğitimi ve teslim tutanağı',
+          'Yedekleme seçenekleri',
+          'Geçici çözüm planı',
+          'Teslim tutanağı',
         ],
       },
     ],
   },
   {
-    slug: 'bakim-ve-tamir',
+    ...cards['bakim-ve-tamir'],
     title: 'Bakım ve Tamir Servisi',
     description:
-      'Planlı bakım programlarıyla olası arızaları oluşmadan yakalıyor, kart seviyesinde onarım, komponent değişimi ve sahada devreye alma desteğiyle sistemlerinizin kesintisiz çalışmasını sağlıyoruz. Endüstriyel tesislerden konut projelerine kadar uzman ekibimizle hizmet veriyoruz.',
+      'Arızanın kaynağını belirlemek için cihazı ve bağlantılarını kontrol ederiz. Gerektiğinde kartı onarır, değişen parçaları test eder ve kullanım koşullarına uygun bir bakım takvimi hazırlarız.',
     summary:
-      'Proaktif bakım, kart seviyesinde onarım ve 7/24 müdahale ile süreklilik.',
-    icon: BuildIcon,
-    color: '#f97316',
+      'Periyodik kontrol, elektronik kart tamiri ve yerinde arıza tespiti.',
     highlights: [
-      'Planlı bakım takvimi ve SLA takibi',
-      'Kart bazlı lehim/komponent değişimi',
-      'Termal kamera ve ölçüm cihazlarıyla kontrol',
+      'Düzenli bakım ve arıza takibi',
+      'Elektronik kart ve lehim onarımı',
+      'Termal kamerayla ısı kontrolü',
     ],
     subServices: [
       {
-        title: 'Önleyici Bakım Programı',
+        title: 'Önleyici bakım',
         description:
-          'Periyodik kontrol, temizleme ve kalibrasyon ile arızaların önüne geçiyoruz.',
+          'Cihazı temizler, ayarlarını ve bağlantılarını düzenli olarak kontrol ederiz.',
         outcomes: [
-          'Bakım takvimi ve takip raporları',
-          'Isı, gürültü ve titreşim ölçümleri',
-          'Sarj, bağlantı ve izolasyon kontrolleri',
+          'Bakım takvimi ve kontrol raporu',
+          'Isı, ses ve titreşim ölçümleri',
+          'Şarj ve yalıtım kontrolleri',
         ],
       },
       {
-        title: 'Kart ve Komponent Onarımı',
+        title: 'Elektronik kart onarımı',
         description:
-          'PCB seviyesinde arıza tespiti, komponent değişimi ve yeniden test süreçleri.',
+          'Baskılı devre kartında (PCB) arızalı parçayı bulur ve değiştiririz.',
         outcomes: [
-          'BGA/SMD komponent değişimi',
-          'Elektriksel güvenlik ve fonksiyon testi',
-          'Yazılım güncelleme ve kalibrasyon',
+          'BGA ve SMD parça değişimi',
+          'Güvenlik ve çalışma testleri',
+          'Yazılım güncellemesi ve kalibrasyon',
         ],
       },
       {
-        title: 'Saha Müdahale ve Devreye Alma',
+        title: 'Yerinde onarım ve devreye alma',
         description:
-          'Yerinde arıza çözümü, geçici by-pass ve kalıcı devreye alma desteği.',
-        outcomes: [
-          '7/24 acil müdahale hattı',
-          'Kesintisiz çalışma için yedekleme',
-          'Kullanıcı teslim eğitimi',
-        ],
+          'Arızayı yerinde inceler, onarımın ardından sistemi yeniden çalıştırırız.',
+        outcomes: ['Bağlantı kontrolü', 'Yedekleme planı', 'Kullanıcı eğitimi'],
       },
     ],
   },
   {
-    slug: 'guvenlik-sistemleri',
+    ...cards['guvenlik-sistemleri'],
     title: 'Güvenlik Sistemleri',
     description:
-      'Hikvision ve Tiandy gibi lider markalarla yüksek çözünürlüklü IP CCTV, akıllı video analitik, plaka tanıma, termal kamera ve alarm entegrasyon çözümleri kuruyoruz. Projelendirme, montaj, ağ optimizasyonu ve uzaktan izleme altyapısını uçtan uca yönetiyoruz.',
-    summary:
-      'IP CCTV, alarm entegrasyonu ve akıllı video analitik ile uçtan uca güvenlik.',
-    icon: SecurityIcon,
-    color: '#10b981',
+      'Ev ve iş yerlerinde girişleri, görüş alanlarını ve aydınlatmayı inceleyerek kamera yerlerini belirleriz. Alarm, kayıt ve uzaktan izlemeyi birlikte kurar, bildirimleri ihtiyacınıza göre ayarlarız.',
+    summary: 'Kamera, alarm, uzaktan izleme ve kayıt sistemleri.',
     highlights: [
-      '4K IP kamera ve NVR mimarileri',
+      '4K IP kamera ve NVR ile kayıt',
       'Plaka tanıma ve termal görüntüleme',
-      'Merkezi izleme ve uzaktan erişim',
+      'Merkezden ve telefondan izleme',
     ],
     subServices: [
       {
-        title: 'Projelendirme ve Ağ Tasarımı',
+        title: 'Kamera yerleşimi ve ağ planı',
         description:
-          'IP kamera yerleşimi, PoE altyapı ve bant genişliği planlaması ile net görüntü ve stabil sistemler.',
+          'İzlemek istediğiniz alanlara göre kamera açılarını ve ağ kapasitesini belirleriz.',
         outcomes: [
-          'Görüş açısı ve lux analiz raporu',
-          'Switch, PoE ve UPS kapasite hesabı',
-          'Güvenli uzaktan erişim mimarisi',
+          'Görüş alanı ve ışık ölçümleri',
+          'PoE ve UPS kapasite hesabı',
+          'Uzaktan erişim planı',
         ],
       },
       {
-        title: 'Kurulum ve Entegrasyon',
+        title: 'Kamera ve alarm kurulumu',
         description:
-          'Montaj, kablolama, alarm ve geçiş kontrol entegrasyonlarını tek noktadan yürütüyoruz.',
+          'CCTV kameralarını monte eder, alarm ve kartlı geçiş sistemlerine bağlarız.',
         outcomes: [
-          'Alarm, yangın ve kartlı geçiş entegrasyonu',
-          'Mobil izleme ve bildirim ayarları',
-          'Ağ güvenliği ve kullanıcı yetkilendirme',
+          'Kablo ve ağ bağlantıları',
+          'Telefonda bildirim ayarları',
+          'Kullanıcı erişim yetkileri',
         ],
       },
       {
-        title: 'Analitik ve Operasyon',
+        title: 'Görüntü analizi ve kayıt',
         description:
-          'VCA, plaka tanıma, yüz doğrulama ve olay bazlı senaryolarla güvenliği otomatikleştiriyoruz.',
+          'Görüntü analizini (VCA) bildirim almak istediğiniz olaylara göre ayarlarız.',
         outcomes: [
-          'Akıllı alarm senaryoları',
-          'Depolama süresi optimizasyonu',
-          'Kullanıcı eğitimleri ve prosedür seti',
+          'Plaka tanıma ve yüz doğrulama',
+          'Kayıt saklama süresi',
+          'Kayıtları izleme eğitimi',
         ],
       },
     ],
   },
   {
-    slug: 'akilli-bina-otomasyonu-knx',
+    ...cards['akilli-bina-otomasyonu-knx'],
     title: 'Akıllı Bina Otomasyonu (KNX)',
     description:
-      'KNX standartlarında merkezi kontrol, aydınlatma senaryoları, ısıtma-soğutma optimizasyonu, perde-panjur otomasyonu ve enerji izleme çözümleriyle konforu artırırken tüketimi düşürüyoruz. Otel, ofis ve konut projelerinde uçtan uca devreye alma ve eğitim veriyoruz.',
-    summary:
-      'KNX tabanlı akıllı bina otomasyonu ile konfor, güvenlik ve enerji tasarrufu.',
-    icon: HomeIcon,
-    color: '#0ea5e9',
+      'Aydınlatma, ısıtma, soğutma ve perdeleri KNX üzerinden tek noktadan yönetmenizi sağlarız. Odalara göre gündüz, gece veya evden çıkış senaryoları hazırlar, kontrolleri birlikte deneriz.',
+    summary: 'Işık, sıcaklık ve perdeler için birbiriyle uyumlu kontroller.',
     highlights: [
-      'Merkezi ve mobil kontrol senaryoları',
-      'Aydınlatma, HVAC ve perde otomasyonu',
-      'Enerji izleme ve raporlama',
+      'Duvar paneli ve telefonla kontrol',
+      'Işık, iklimlendirme ve perde otomasyonu',
+      'Enerji tüketimi raporları',
     ],
     subServices: [
       {
-        title: 'Senaryo Tasarımı',
+        title: 'Oda senaryoları',
         description:
-          'Mekana uygun aydınlatma, iklimlendirme ve güvenlik senaryolarını kurguluyoruz.',
+          'Işıkların, perdelerin ve ısıtmanın gün içinde nasıl çalışacağını birlikte seçeriz.',
         outcomes: [
-          'Zamanlayıcılar ve tetikleyiciler',
-          'Konfor ve enerji dengesi için profiller',
-          'Mobil uygulama ve duvar paneli entegrasyonu',
+          'Açılış ve kapanış saatleri',
+          'Her oda için sıcaklık ayarı',
+          'Panel ve uygulama kontrolleri',
         ],
       },
       {
-        title: 'Cihaz ve Hat Planlama',
+        title: 'KNX cihazları ve hat planı',
         description:
-          'KNX hat topolojisi, cihaz adresleme ve güç hesaplarını yapıyoruz.',
+          'Odalardaki cihazların güç ihtiyacını hesaplar, bağlanacakları hatları belirleriz.',
         outcomes: [
-          'Güç ve bus hat dengesi',
-          'Yedek hat ve uzaktan erişim senaryosu',
-          'Standartlara uygun kablolama planı',
+          'Cihaz adresleri',
+          'KNX kablo ve besleme planı',
+          'Yedek hat seçenekleri',
         ],
       },
       {
-        title: 'Devreye Alma ve Eğitim',
+        title: 'Devreye alma ve eğitim',
         description:
-          'ETS programlama, fonksiyon testleri ve kullanıcı eğitimlerini tamamlıyoruz.',
+          'Sistemi ETS ile programlar, ayarları nasıl değiştireceğinizi gösteririz.',
         outcomes: [
-          'Detaylı fonksiyon test raporu',
-          'Kullanıcı ve işletme eğitimi',
-          'Dokümantasyon ve yedekleme dosyaları',
+          'İşlev testi raporu',
+          'Kullanım belgeleri',
+          'Proje dosyasının yedeği',
         ],
       },
     ],
   },
   {
-    slug: 'uydu-ve-iptv',
+    ...cards['uydu-ve-iptv'],
     title: 'Uydu ve IPTV Çözümleri',
     description:
-      'Next & Nextstar altyapısıyla merkezi uydu sistemleri, IPTV dağıtımı, CATV ve SMATV projelendirmesi yapıyor; çoklu çıkış, sinyal dengeleme ve bina içi kablolama düzeniyle kesintisiz yayın sağlıyoruz. Otel, site ve kurumsal yapılara ölçeklenebilir çözümler kuruyoruz.',
-    summary:
-      'Merkezi uydu, IPTV ve SMATV altyapılarıyla yüksek kaliteli yayın sürekliliği.',
-    icon: SatelliteIcon,
-    color: '#eab308',
+      'Konut, site ve otellerde yayın alacak noktaları belirler, uydu ve IPTV altyapısını planlarız. Kablo güzergâhını, dağıtım ekipmanını ve sinyal seviyesini her odada kontrol ederiz.',
+    summary: 'Merkezi uydu, televizyon dağıtımı ve oda bağlantıları.',
     highlights: [
-      'Headend ve dağıtım katı tasarımı',
+      'Merkezi uydu ve yayın dağıtımı',
       'Sinyal dengeleme ve parazit kontrolü',
-      'Otel ve site için çoklu çıkış planı',
+      'Otel ve sitelerde çoklu bağlantı',
     ],
     subServices: [
       {
-        title: 'Altyapı Tasarımı',
+        title: 'Anten ve dağıtım planı',
         description:
-          'Çatı anten yerleşimi, headend seçimi ve kablolama rotalarını planlıyoruz.',
+          'Antenin yerini ve her daireye ulaşacak kabloların güzergâhını belirleriz.',
         outcomes: [
-          'Sinyal seviye ve SNR hesapları',
-          'Koaksiyel ve fiber dağıtım planı',
-          'Yedekli uydu alıcı senaryosu',
+          'Yayın merkezi (headend) seçimi',
+          'Sinyal-gürültü oranı (SNR) hesabı',
+          'Koaksiyel ve fiber hat planı',
         ],
       },
       {
-        title: 'Kurulum ve Dengeleme',
+        title: 'Kurulum ve sinyal ayarı',
         description:
-          'LNB, multiswitch, splitter ve amplifikatör ayarlarını testlerle optimize ediyoruz.',
+          'Her çıkışta sinyal gücünü ölçer, dağıtım ekipmanını buna göre ayarlarız.',
         outcomes: [
-          'MER/BER ölçüm raporları',
-          'Kanal planı ve numaralandırma',
-          'Parazit ve geri besleme önlemleri',
+          'LNB ve multiswitch ayarları',
+          'Yayın kalitesi ölçümleri (MER/BER)',
+          'Kanal sıralaması',
         ],
       },
       {
-        title: 'IPTV ve Oda Entegrasyonu',
+        title: 'Odalara IPTV bağlantısı',
         description:
-          'IPTV sunucu, STB kurulumları ve oda/daire entegrasyonlarını yapıyoruz.',
+          'IPTV sunucusunu kurar, oda ve dairelerdeki alıcıları ağa bağlarız.',
         outcomes: [
-          'Oda bazlı yetkilendirme',
-          'Otel PMS entegrasyonu opsiyonu',
-          'Merkezi yönetim ve uzaktan destek',
+          'Odaya göre kanal erişimi',
+          'Otel yazılımına (PMS) bağlantı seçeneği',
+          'Merkezden yayın yönetimi',
         ],
       },
     ],
   },
   {
-    slug: 'anahtar-priz-ve-aydinlatma',
+    ...cards['anahtar-priz-ve-aydinlatma'],
     title: 'Anahtar-Priz ve Aydınlatma',
     description:
-      'Panasonic ve Viko serileriyle estetik, güvenli ve yönetmeliklere uygun anahtar-priz çözümleri sunuyor; akıllı dimmer, hareket sensörü ve acil aydınlatma entegrasyonlarıyla yaşam alanlarını modernize ediyoruz. Keşif, montaj ve devreye alma süreçlerini tamamlıyoruz.',
-    summary:
-      'Estetik ve güvenli anahtar-priz çözümleri, akıllı dimmer ve acil aydınlatma entegrasyonu.',
-    icon: LightbulbIcon,
-    color: '#fb7185',
+      'Mekânın kullanımına göre prizleri, anahtarları ve aydınlatma noktalarını yerleştiririz. Işık seviyesini ayarlayan sistemleri, hareket sensörlerini ve acil aydınlatmayı kurup test ederiz.',
+    summary: 'İç ve dış mekân aydınlatması, prizler ve ışık kontrolü.',
     highlights: [
-      'Standart ve akıllı seri kombinasyonları',
-      'Acil ve yönlendirme aydınlatması',
-      'Keşif ve devreye alma süreci',
+      'Standart ve akıllı anahtar seçenekleri',
+      'Priz montajı ve sensör ayarları',
+      'Acil durum ve yönlendirme aydınlatması',
     ],
     subServices: [
       {
-        title: 'Keşif ve Seçim Danışmanlığı',
+        title: 'Keşif ve ürün seçimi',
         description:
-          'Mekana ve konsepte uygun seri, renk ve mekanizma seçiminde destek oluyoruz.',
+          'Odanın kullanımına göre anahtar ve prizlerin yerini ve modelini birlikte seçeriz.',
         outcomes: [
-          'Uyumlu seri ve renk paleti listesi',
-          'Güvenlik ve yönetmelik kontrolü',
-          'Aksesuar ve çerçeve kombinasyonları',
+          'Renk ve mekanizma seçenekleri',
+          'Uyumlu çerçeve ve aksesuarlar',
+          'Yönetmeliğe uygunluk kontrolü',
         ],
       },
       {
-        title: 'Montaj ve Konfigürasyon',
+        title: 'Montaj ve ışık ayarı',
         description:
-          'Anahtar-priz montajı, dimmer ve sensör ayarları ile devre tanımlamalarını yapıyoruz.',
+          'Anahtar ve prizleri takar, ışık seviyesini ve sensörleri ayarlarız.',
         outcomes: [
-          'Düzgün hat sonlandırma ve topraklama',
-          'Dimer, sensör ve buton ayarları',
-          'Acil aydınlatma devre testleri',
+          'Hat ve topraklama bağlantıları',
+          'Dimmer ve hareket sensörü ayarları',
+          'Acil aydınlatma testi',
         ],
       },
       {
-        title: 'Akıllı Aydınlatma Entegrasyonu',
+        title: 'Akıllı aydınlatma',
         description:
-          'KNX ve bağımsız akıllı çözümlerle sahneler, zamanlayıcılar ve uzaktan kontrol kuruyoruz.',
+          'Işıkların hangi saatlerde ve hangi parlaklıkta yanacağını programlarız.',
         outcomes: [
-          'Senaryo ve sahne ayarları',
+          'Odalara göre ışık ayarları',
           'Mobil uygulama veya KNX bağlantısı',
-          'Enerji optimizasyon önerileri',
+          'Enerji tasarrufu önerileri',
         ],
       },
     ],
   },
   {
-    slug: 'enerji-verimliligi-danismanlik',
+    ...cards['enerji-verimliligi-danismanlik'],
     title: 'Enerji Verimliliği ve Danışmanlık',
     description:
-      'Enerji tüketim analizi, harmonik ölçümleri, kompanzasyon optimizasyonu ve tasarruf senaryoları ile işletme maliyetlerini düşürüyoruz. Panel revizyonu, güç kalite iyileştirmesi ve raporlama hizmetleriyle sürdürülebilir bir altyapı kurmanıza yardımcı oluyoruz.',
-    summary:
-      'Güç kalitesi ölçümü, kompanzasyon ve tasarruf senaryolarıyla işletme maliyetlerini düşürme.',
-    icon: EnergyLeafIcon,
-    color: '#22c55e',
+      'Elektrik tüketiminizi farklı kullanım saatlerinde ölçer, kayıpların nerede oluştuğunu inceleriz. Aydınlatma, ekipman ve kompanzasyon için uygulanabilir iyileştirmeleri öncelik sırasıyla paylaşırız.',
+    summary: 'Tüketim ölçümü, güç kalitesi ve tasarruf önerileri.',
     highlights: [
-      'Harmonik ve güç kalite ölçümleri',
-      'Kompanzasyon ve reaktif ceza önleme',
-      'Tasarruf senaryoları ve raporlama',
+      'Harmonik ve güç kalitesi ölçümü',
+      'Kompanzasyon panosu kontrolü',
+      'Tasarruf ve geri ödeme hesabı',
     ],
     subServices: [
       {
-        title: 'Enerji Analizi ve Ölçüm',
+        title: 'Elektrik tüketimi ve güç kalitesi',
         description:
-          'Portatif ölçüm cihazlarıyla tüketim, harmonik ve güç faktörü değerlerini çıkarıyoruz.',
+          'İşletmenizin tüketimini ve güç faktörünü farklı saatlerde ölçeriz.',
         outcomes: [
-          '7-14 günlük ölçüm raporları',
-          'Harmonik spektrum ve THD analizi',
-          'Reaktif ceza risk değerlendirmesi',
+          'Dönemsel tüketim raporu',
+          'Harmonik bozulma (THD) analizi',
+          'Reaktif enerji bedeli riski',
         ],
       },
       {
-        title: 'Kompanzasyon ve İyileştirme',
+        title: 'Kompanzasyon ayarları',
         description:
-          'Kompanzasyon panosu optimizasyonu, filtreli kondansatör seçimi ve ayarlarını yapıyoruz.',
+          'Panodaki kondansatörleri ve kademe ayarlarını tesisin yüküne göre değerlendiririz.',
         outcomes: [
-          'Kapasite ve kademelendirme önerisi',
-          'Filtreli/filtersiz kompanzasyon planı',
-          'Uzaktan izleme entegrasyonu',
+          'Kapasite ve kademe hesabı',
+          'Filtreli veya filtresiz sistem seçimi',
+          'Uzaktan izleme bağlantısı',
         ],
       },
       {
-        title: 'Tasarruf Senaryoları',
+        title: 'Tasarruf planı',
         description:
-          'Tüketim alışkanlıklarına göre operasyonel ve teknolojik tasarruf senaryoları oluşturuyoruz.',
+          'Her değişikliğin tahmini maliyetini ve sağlayacağı tasarrufu karşılaştırırız.',
         outcomes: [
-          'LED, otomasyon ve zamanlama önerileri',
-          'ROI hesabı ve geri ödeme süresi',
-          'Periyodik raporlama şablonları',
+          'LED ve otomasyon önerileri',
+          'Tahmini geri ödeme süresi',
+          'Tüketim takip çizelgesi',
         ],
       },
     ],
   },
   {
-    slug: 'interkom-ve-diafon',
+    ...cards['interkom-ve-diafon'],
     title: 'İnterkom ve Diafon Sistemleri',
     description:
-      'Audio marka görüntülü ve sesli diafon sistemleri, apartman interkomları, kapı zili çözümleri ve geçiş kontrol entegrasyonları kuruyoruz. Bina girişlerinden daire içi haberleşmeye kadar güvenli ve modern çözümler sunuyoruz.',
-    summary:
-      'Görüntülü diafon, geçiş kontrol ve apartman interkom çözümleriyle güvenli iletişim.',
-    icon: DoorbellIcon,
-    color: '#ef4444',
+      'Giriş kapıları ile daireler arasındaki mevcut hatları kontrol ederiz. Sesli veya görüntülü diafonu kurar, kapı açma ve mobil erişim işlevlerini her bağlantı noktasında deneriz.',
+    summary: 'Görüntülü görüşme, kapı kontrolü ve bina içi iletişim.',
     highlights: [
       'IP ve analog diafon seçenekleri',
-      'Geçiş kontrol entegrasyonu',
-      'Mobil uygulama ve kayıt özellikleri',
+      'Kartlı geçiş ve kapı kontrolü',
+      'Mobil erişim ve görüntü kaydı',
     ],
     subServices: [
       {
-        title: 'Sistem Seçimi ve Planlama',
+        title: 'Diafon seçimi ve yerleşimi',
         description:
-          'Bina tipine uygun IP/analog sistem, panel ve iç ünite seçimini planlıyoruz.',
+          'Giriş panelini ve daire içi üniteleri mevcut kablo tesisatına göre seçeriz.',
         outcomes: [
-          'Panel ve daire içi ünite yerleşimi',
-          'Kablo rotası ve besleme planı',
-          'Acil durum ve çağrı senaryoları',
+          'Panel ve ekran konumları',
+          'Kablo ve besleme planı',
+          'Çağrı ve acil durum ayarları',
         ],
       },
       {
-        title: 'Kurulum ve Entegrasyon',
+        title: 'Kurulum ve geçiş kontrolü',
         description:
-          'Montaj, adresleme, kartlı geçiş ve otomatik kapı entegrasyonlarını tamamlıyoruz.',
+          'Zilleri ilgili dairelerle eşleştirir, diafonu otomatik kapıya bağlarız.',
         outcomes: [
-          'RFID, pin pad ve mobil anahtar desteği',
-          'Kamera ve kayıt entegrasyonu',
-          'Uzaktan destek ve kullanıcı eğitimi',
+          'RFID kart, şifre ve mobil anahtar',
+          'Kamera ve kayıt bağlantısı',
+          'Kapı kontrolü eğitimi',
         ],
       },
       {
-        title: 'Bakım ve Destek',
+        title: 'Bakım ve arıza desteği',
         description:
-          'Periyodik testler, yazılım güncellemeleri ve arıza durumunda hızlı müdahale.',
+          'Diafonun sesini, görüntüsünü ve kapı açma tuşunu kontrol ederiz.',
         outcomes: [
-          'Yazılım/firmware güncel tutma',
-          'Arıza sonrası hızlı yedek parça',
-          'Yıllık bakım sözleşmesi opsiyonu',
+          'Cihaz yazılımı güncellemesi',
+          'Yedek parça temini',
+          'Yıllık bakım sözleşmesi seçeneği',
         ],
       },
     ],
   },
   {
-    slug: 'elektrik-panolar-ve-salt',
+    ...cards['elektrik-panolar-ve-salt'],
     title: 'Elektrik Panoları ve Şalt Sistemleri',
     description:
-      'Mutlusan ürünleriyle endüstriyel ve konut tipi elektrik panoları, sigorta kutuları, şalt malzemeleri ve dağıtım sistemleri kurulumu yapıyoruz. Proje bazlı özel pano tasarımı ve montaj hizmeti veriyoruz.',
-    summary: 'Dağıtım panoları, şalt ekipmanları ve proje bazlı pano tasarımı.',
-    icon: ElectricalIcon,
-    color: '#6366f1',
+      'Tesisin güç ihtiyacını ve hatlarını inceleyerek elektrik panosunu planlarız. Koruma ve anahtarlama elemanlarını seçer, bağlantıları etiketler ve devreye almadan önce kontrolleri tamamlarız.',
+    summary:
+      'Pano tasarımı, koruma elemanları ve mevcut tesisatın yenilenmesi.',
     highlights: [
-      'TS ve IEC standartlarına uygun tasarım',
+      'TS ve IEC standartlarına göre tasarım',
       'Kademeli koruma ve seçicilik',
-      'Termal ve kısa devre analizleri',
+      'Isınma ve kısa devre analizi',
     ],
     subServices: [
       {
-        title: 'Pano Tasarımı',
+        title: 'Pano tasarımı',
         description:
-          'Yük hesapları, kısa devre ve seçicilik analizleriyle uygun pano mimarisi oluşturuyoruz.',
+          'Tesisin yükünü hesaplar, her hat için uygun koruma cihazını belirleriz.',
         outcomes: [
-          'Tek hat ve kablo listesi',
-          'Koruma cihazı ve kablo kesiti seçimi',
-          'Isı ve havalandırma kontrolleri',
+          'Tek hat şeması ve kablo listesi',
+          'Kablo kesiti hesabı',
+          'Isı ve havalandırma kontrolü',
         ],
       },
       {
-        title: 'Montaj ve Devreye Alma',
+        title: 'Montaj ve devreye alma',
         description:
-          'Pano içi kablolama, etiketleme, fonksiyon testleri ve ölçümleri yapıyoruz.',
+          'Pano içindeki bağlantıları yapar, her devreyi etiketleyip test ederiz.',
         outcomes: [
-          'Termal kamera ile sıcaklık kontrolü',
+          'Termal kamera ölçümleri',
           'Topraklama ve kaçak akım testleri',
-          'Etiketleme ve dokümantasyon',
+          'Bağlantı kayıtları',
         ],
       },
       {
-        title: 'Revizyon ve Geliştirme',
+        title: 'Pano ve şalt yenileme',
         description:
-          'Mevcut panolarda kapasite artırımı, şalt yenileme ve uzaktan izleme ekliyoruz.',
+          'Yeni cihazların güç ihtiyacına göre panodaki şalt ekipmanını yenileriz.',
         outcomes: [
-          'Yeni kademeli koruma tasarımı',
-          'SCADA/uzaktan izleme opsiyonu',
-          'Standartlara uyum raporu',
+          'Kapasite artışı ve koruma planı',
+          'SCADA ile uzaktan izleme seçeneği',
+          'Standartlara uygunluk raporu',
         ],
       },
     ],
   },
   {
-    slug: 'yapisal-kablolama-ve-altyapi',
+    ...cards['yapisal-kablolama-ve-altyapi'],
     title: 'Yapısal Kablolama ve Altyapı',
     description:
-      'Netelsan kablo sistemleriyle profesyonel veri kablolaması, Cat6/Cat7 ağ altyapısı, fiber optik hatlar ve yapısal kablolama projeleri gerçekleştiriyoruz. Ofis, fabrika ve kurumsal binalarda uçtan uca altyapı çözümleri sunuyoruz.',
-    summary:
-      'Cat6/Cat7, fiber ve veri rafı çözümleriyle ölçeklenebilir ağ altyapıları.',
-    icon: CableIcon,
-    color: '#14b8a6',
+      'Veri hatlarının geçeceği yolları ve bağlantı noktalarını belirleriz. Bakır ve fiber kabloları döşer, ağ kabinlerini düzenler, her hattı etiketleyip ölçüm sonuçlarıyla teslim ederiz.',
+    summary: 'Bakır ve fiber hatlar, ağ kabinleri ve bağlantı testleri.',
     highlights: [
-      'Cat6/Cat7 ve fiber hat planı',
-      'Raf, patch panel ve etiketleme',
-      'Test raporları ve sertifikasyon',
+      'Cat6, Cat7 ve fiber optik hatlar',
+      'Ağ kabini ve patch panel kurulumu',
+      'Kablo testleri ve sertifikasyon',
     ],
     subServices: [
       {
-        title: 'Proje ve Hat Tasarımı',
+        title: 'Ağ ve kablo güzergâhı',
         description:
-          'Veri, telefon ve güvenlik sistemleri için kablo rotaları ve kapasite planlıyoruz.',
+          'Veri, telefon ve kamera hatlarının hangi noktalara ulaşacağını birlikte belirleriz.',
         outcomes: [
-          'Raf ve patch panel yerleşimi',
+          'Ağ kabini ve panel yerleşimi',
           'Fiber omurga ve dağıtım planı',
-          'Etiketleme ve numaralandırma şeması',
+          'Hat numaralandırma şeması',
         ],
       },
       {
-        title: 'Kurulum ve Sonlandırma',
+        title: 'Kablo montajı ve sonlandırma',
         description:
-          'Bakır ve fiber kabloları standarda uygun sonlandırıp test ediyoruz.',
+          'Bakır ve fiber hatları sonlandırır, bağlantıları tek tek test ederiz.',
         outcomes: [
+          'Priz ve patch panel bağlantıları',
+          'Kablo tavası düzeni',
           'Fluke sertifikasyon testleri',
-          'Patch panel ve priz sonlandırmaları',
-          'Kablo yönetimi ve tray düzeni',
         ],
       },
       {
-        title: 'Devreye Alma ve Dokümantasyon',
+        title: 'Devreye alma ve teslim',
         description:
-          'Aktif cihazlar, VLAN planı ve test raporlarıyla teslimat yapıyoruz.',
+          'Ağ cihazlarını çalıştırır ve her prizin bağlı olduğu hattı gösteririz.',
         outcomes: [
-          'IP planı ve VLAN şablonu',
-          'Topoloji ve bağlantı diyagramı',
-          'Bakım ve kapasite artırımı önerisi',
+          'IP adresleri ve VLAN planı',
+          'Ağ şeması ve test raporları',
+          'Bakım ve kapasite önerileri',
         ],
       },
     ],

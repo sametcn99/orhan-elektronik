@@ -1,72 +1,51 @@
-'use client'
-
-import { Home, Phone } from '@mui/icons-material'
-import { Box, Button, Container, Stack, Typography } from '@mui/material'
 import Link from 'next/link'
-import { contactInfo } from '@/data/constants'
+import { Reveal } from '@/components/ui/Motion'
+import styles from './status.module.css'
 
-export default function NotFoundClient() {
+export default function MissingPage() {
   return (
-    <Box
-      sx={{
-        bgcolor: 'background.default',
-        color: 'text.primary',
-        minHeight: '80vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Container maxWidth="sm" sx={{ textAlign: 'center', py: 8 }}>
-        <Typography
-          variant="h1"
-          sx={{
-            fontSize: { xs: '4rem', md: '6rem' },
-            fontWeight: 900,
-            background: 'linear-gradient(135deg, #0ea5e9, #10b981)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            lineHeight: 1,
-            mb: 2,
-          }}
+    <div className={styles.state}>
+      <svg
+        viewBox="0 0 720 208"
+        fill="none"
+        aria-hidden="true"
+        className={styles.cable}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <g stroke="currentColor" strokeWidth="9">
+          <path d="M6 146c79 0 97-110 39-110-60 0-30 149 117 110 33-9 57-41 95-41" />
+          <path d="M714 62c-79 0-97 110-39 110 60 0 30-149-117-110-33 9-57 41-95 41" />
+          <path d="M326 90h28m-28 30h28" stroke="var(--copper)" />
+        </g>
+        <path
+          d="M249 94h22c10-21 24-25 47-25h8v72h-8c-23 0-37-4-47-25h-22zM471 94h-18c-7-17-21-24-42-24h-15v70h15c21 0 35-7 42-24h18z"
+          fill="currentColor"
+          stroke="currentColor"
+          strokeWidth="5"
+        />
+        <path d="M311 79v52m100-52v52" stroke="var(--amber)" strokeWidth="4" />
+      </svg>
+      <Reveal as="h1">Sayfa bulunamadı</Reveal>
+      <p>Bu sayfa taşınmış veya kaldırılmış olabilir.</p>
+      <nav className={styles.actions} aria-label="Siteye dönüş">
+        <Link
+          data-umami-event="navigation_click"
+          data-umami-event-location="not_found"
+          data-umami-event-destination="home"
+          href="/"
         >
-          404
-        </Typography>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-          Sayfa bulunamadı
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-          Aradığınız sayfa taşınmış veya kaldırılmış olabilir. Ana sayfaya
-          dönerek devam edebilirsiniz.
-        </Typography>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          sx={{ justifyContent: 'center' }}
+          Ana sayfa
+        </Link>
+        <Link
+          data-umami-event="navigation_click"
+          data-umami-event-location="not_found"
+          data-umami-event-destination="services"
+          href="/hizmetler"
         >
-          <Button
-            component={Link}
-            href="/"
-            variant="contained"
-            startIcon={<Home />}
-            size="large"
-            sx={{ borderRadius: 3, px: 4 }}
-          >
-            Ana Sayfa
-          </Button>
-          <Button
-            component="a"
-            href={`tel:${contactInfo.phone}`}
-            variant="outlined"
-            startIcon={<Phone />}
-            size="large"
-            sx={{ borderRadius: 3, px: 4 }}
-          >
-            Bizi Arayın
-          </Button>
-        </Stack>
-      </Container>
-    </Box>
+          Hizmetlerimiz
+        </Link>
+      </nav>
+    </div>
   )
 }

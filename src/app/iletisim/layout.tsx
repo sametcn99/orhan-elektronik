@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import { ContactPageJsonLd } from '@/components/seo/JsonLd'
-import { SITE_URL } from '@/config/site'
+import { SITE_NAME, SITE_URL } from '@/config/site'
+import { contactInfo } from '@/data/constants'
+import desktop from '../../../public/ankara-map-skeleton.webp'
+import mobile from '../../../public/ankara-map-skeleton-mobile.webp'
+
+const description = `${SITE_NAME} iletişim bilgileri. Çankaya, Ankara’daki işletmemize ${contactInfo.phone} numarasından telefonla veya WhatsApp üzerinden ulaşabilirsiniz.`
 
 export const metadata: Metadata = {
   title: 'İletişim',
-  description:
-    "Orhan Elektrik Elektronik iletişim bilgileri. Ankara Çankaya'da profesyonel elektrik ve güvenlik sistemleri hizmetleri için bize ulaşın. Telefon: +90 532 574 93 92. Hafta içi ve Cumartesi 08:00-20:00, acil durumlarda 7/24 destek.",
+  description,
   keywords: [
     'Orhan Elektrik iletişim',
     'Ankara elektrikçi telefon',
@@ -17,19 +21,17 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/iletisim`,
   },
   openGraph: {
-    title: 'İletişim | Orhan Elektrik Elektronik',
-    description:
-      'Orhan Elektrik Elektronik iletişim bilgileri. Telefon, WhatsApp ve adres bilgilerimiz. Hemen ulaşın.',
+    title: `İletişim | ${SITE_NAME}`,
+    description,
     url: `${SITE_URL}/iletisim`,
     type: 'website',
     locale: 'tr_TR',
-    siteName: 'Orhan Elektrik Elektronik',
+    siteName: SITE_NAME,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'İletişim | Orhan Elektrik Elektronik',
-    description:
-      'Orhan Elektrik Elektronik iletişim bilgileri. Telefon, WhatsApp ve adres bilgilerimiz.',
+    title: `İletişim | ${SITE_NAME}`,
+    description,
   },
 }
 
@@ -40,6 +42,29 @@ export default function IletisimLayout({
 }) {
   return (
     <>
+      <link
+        rel="preconnect"
+        href="https://tiles.openfreemap.org"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="preload"
+        as="fetch"
+        href="https://tiles.openfreemap.org/planet"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href={mobile.src}
+        media="(max-width: 830px) and (min-height: 541px) and (max-height: 980px), (max-width: 559px) and (max-height: 980px)"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href={desktop.src}
+        media="(width > 830px), (height > 980px), (height < 541px) and (width > 559px)"
+      />
       <ContactPageJsonLd />
       {children}
     </>

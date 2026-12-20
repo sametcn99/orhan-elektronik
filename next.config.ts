@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   images: {
     remotePatterns: [],
   },
@@ -31,39 +32,22 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=()',
+            value: 'camera=(), microphone=(), geolocation=(self)',
           },
           {
             key: 'Link',
-            value: '<https://umami.sametcc.me>; rel="preconnect", <https://www.google.com>; rel="preconnect"',
+            value: '<https://umami.sametcc.me>; rel="preconnect"',
           },
         ],
       },
-      
+
       {
-        source: '/icons/(.*)',
+        source:
+          '/:folder(icons|brands|gallery|services|uygulamalar|hero)/:file*',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/brands/(.*)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/gallery/(.*)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
           },
         ],
       },
@@ -85,7 +69,6 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      
     ]
   },
 }

@@ -1,0 +1,51 @@
+.stage {
+  padding-block: var(--section-space);
+}
+.stage h2 {
+  margin: 0 0 clamp(2rem, 5.5svh, 4rem);
+}
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2.75rem var(--gap);
+}
+.services[data-sticky] .stage {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--header-height));
+  padding-block: clamp(1.5rem, 5.5svh, 4rem);
+  overflow: clip;
+}
+.services[data-sticky] .track {
+  display: flex;
+  --cover-height: clamp(14rem, min(47svh, 30vw), 32rem);
+}
+.services[data-sticky] .track > a {
+  flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
+}
+@media (max-width: 1019px) {
+  .services[data-sticky] .track {
+    --cover-height: clamp(12rem, min(45svh, 47vw), 29rem);
+  }
+  .services[data-sticky] .track > a {
+    flex-basis: calc((100% - var(--gap)) / 2);
+  }
+}
+@media (max-width: 680px) {
+  .stage h2 {
+    font-size: clamp(2rem, 8.3vw, 3rem);
+    margin-bottom: clamp(1.5rem, 4svh, 2.5rem);
+  }
+  .services[data-sticky] .track {
+    --cover-height: min(47svh, 96vw);
+  }
+  .services[data-sticky] .track > a {
+    flex-basis: 93%;
+  }
+}
+.services[data-sticky] .track > a[data-peek]:not(:focus-visible) h3 {
+  opacity: 0;
+}

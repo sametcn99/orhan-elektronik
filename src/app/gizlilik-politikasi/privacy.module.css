@@ -1,0 +1,142 @@
+.policy {
+  padding-block: var(--section-space);
+  color: var(--ink);
+}
+
+.intro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem var(--gap);
+  padding-bottom: clamp(2rem, 4.5vw, 5.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 6.45vw, 7.25rem);
+  font-weight: 540;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+
+.intro time {
+  display: inline-block;
+  color: var(--copper);
+  margin-inline-start: 0.25em;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--gap);
+  align-items: start;
+  padding-top: clamp(2.25rem, 4vw, 5rem);
+}
+
+.index {
+  display: grid;
+  justify-items: start;
+  font-size: 0.975rem;
+  color: var(--muted);
+}
+
+@media (min-height: 550px) {
+  .index {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+}
+
+.index a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  min-height: 2.75rem;
+}
+
+.text {
+  max-width: 68ch;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.76;
+  color: var(--muted);
+  text-wrap: pretty;
+  --space: clamp(1.875rem, 3vw, 3.25rem);
+}
+
+.text section[id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space));
+}
+
+.text section + section {
+  margin-top: var(--space);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space);
+}
+
+.text h2 {
+  margin: 0 0 0.65em;
+  font-size: clamp(1.5rem, 2.25vw, 2.25rem);
+  font-weight: 550;
+  line-height: 1.18;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.text section:target h2 {
+  color: var(--copper);
+}
+
+.text ul {
+  padding-inline-start: 1em;
+  margin: 1em 0 0;
+  list-style-type: disc;
+}
+
+.text li {
+  padding-inline-start: 0.35em;
+}
+
+.text li + li {
+  margin-top: 0.5em;
+}
+
+.text li::marker {
+  color: var(--copper);
+}
+
+.text a {
+  color: var(--copper);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.text a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .index {
+    display: none;
+  }
+}
+
+.index a:hover,
+.index a:focus-visible {
+  color: var(--copper);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

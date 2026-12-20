@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
-import { ServiceListJsonLd } from '@/components/seo/JsonLd'
-import { SITE_URL } from '@/config/site'
+import { SITE_NAME, SITE_URL } from '@/config/site'
+
+const title = `Hizmetlerimiz | ${SITE_NAME}`
+const description =
+  'Ankara’da evler ve iş yerleri için elektrik tesisatı, kamera ve alarm kurulumu, akıllı bina otomasyonu, aydınlatma, bakım ve onarım hizmetleri.'
+const url = `${SITE_URL}/hizmetler`
 
 export const metadata: Metadata = {
   title: 'Hizmetlerimiz',
-  description:
-    "Ankara'da profesyonel elektrik, elektronik ve güvenlik sistemleri hizmetleri. CCTV kamera sistemleri, akıllı bina otomasyonu, bakım ve tamir, uydu sistemleri, yapısal kablolama ve daha fazlası.",
+  description,
   keywords: [
     'Ankara Elektrik Hizmetleri',
     'CCTV Kamera Kurulumu Ankara',
@@ -20,24 +23,16 @@ export const metadata: Metadata = {
     'Enerji Verimliliği Danışmanlık',
     'Anahtar Priz Aydınlatma',
   ],
-  alternates: {
-    canonical: `${SITE_URL}/hizmetler`,
-  },
+  alternates: { canonical: url },
   openGraph: {
-    title: 'Hizmetlerimiz | Orhan Elektrik Elektronik',
-    description:
-      "Ankara'da profesyonel elektrik, elektronik ve güvenlik sistemleri hizmetleri. Tüm hizmetlerimizi keşfedin.",
-    url: `${SITE_URL}/hizmetler`,
+    title,
+    description,
+    url,
     type: 'website',
     locale: 'tr_TR',
-    siteName: 'Orhan Elektrik Elektronik',
+    siteName: SITE_NAME,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Hizmetlerimiz | Orhan Elektrik Elektronik',
-    description:
-      "Ankara'da profesyonel elektrik, elektronik ve güvenlik sistemleri hizmetleri. Tüm hizmetlerimizi keşfedin.",
-  },
+  twitter: { card: 'summary_large_image', title, description },
 }
 
 export default function HizmetlerLayout({
@@ -45,10 +40,5 @@ export default function HizmetlerLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <>
-      <ServiceListJsonLd />
-      {children}
-    </>
-  )
+  return children
 }

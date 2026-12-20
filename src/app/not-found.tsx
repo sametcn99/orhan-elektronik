@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import NotFoundClient from './not-found-client'
+import MissingPage from './not-found-client'
 
 export const metadata: Metadata = {
   title: 'Sayfa Bulunamadı',
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 }
 
 export default function NotFound() {
-  return <NotFoundClient />
+  return <MissingPage />
 }

@@ -1,0 +1,365 @@
+@font-face {
+  font-family: "Anton";
+  src: url("../../fonts/anton-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anton";
+  src: url("../../fonts/anton-tr.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../../fonts/serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../../fonts/serif-tr.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+20BA;
+}
+.detail em {
+  font-family: "Instrument Serif", serif;
+}
+.sequence {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .sequence {
+    min-height: calc(100dvh + 200svh);
+  }
+  .sequence .hero {
+    position: sticky;
+    top: 0;
+    min-height: 100dvh;
+  }
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  min-height: 100svh;
+  padding-top: var(--header-height);
+  background: var(--night);
+  color: var(--paper);
+}
+.backdrop,
+.shade,
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.backdrop img {
+  opacity: 0;
+  object-fit: cover;
+  object-position: 60% 37%;
+  transition: opacity 0s 0.65s;
+  animation: drift 16s ease-in-out infinite alternate paused;
+}
+/* Keep the lit roofline just beyond the end of the caption. */
+@media (orientation: landscape) {
+  .backdrop img[data-scene="3"] {
+    object-position: 38% 37%;
+    transform-origin: left 25%;
+    scale: 1.15;
+  }
+}
+.backdrop img[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.65s;
+}
+.hero[data-playing="true"] img[data-active="true"] {
+  animation-play-state: running;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.09) translateX(-1%);
+  }
+}
+.backdrop::after {
+  content: "";
+  z-index: 2;
+  background: linear-gradient(180deg, #030b16bd, transparent 23%);
+}
+.shade {
+  z-index: 2;
+  background:
+    linear-gradient(0deg, #030e1afa, rgba(4, 13, 25, 0.44) 34%, transparent 65%),
+    linear-gradient(90deg, #05132096, transparent 68%);
+}
+.content {
+  padding-block: 2svh max(3.8svh, env(safe-area-inset-bottom), 1.5rem);
+}
+.title {
+  height: min(38svh, 23.5vw, 430px);
+  position: relative;
+  margin-inline: -.8%;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 50% 68%;
+}
+.title > div,
+.title svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.title svg {
+  font-family: Anton, Impact, Arial, sans-serif;
+  font-weight: 400;
+}
+.rail,
+.controls,
+.controls button {
+  display: flex;
+  align-items: center;
+}
+.rail {
+  margin-top: clamp(0.85rem, 2.5svh, 2rem);
+  justify-content: flex-end;
+}
+.caption {
+  margin-bottom: clamp(0.4rem, 1.4svh, 1.25rem);
+  text-shadow:
+    0 1px 4px #030c198c,
+    0 2px 18px #030c19bb;
+}
+.intro {
+  display: block;
+  font-size: clamp(1.125rem, 1.84vw, 2.04rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 430;
+}
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 0.26em;
+  margin-top: 0.07em;
+  color: #ffcf94;
+  font-size: clamp(2.18rem, 3.72vw, 3.9rem);
+  line-height: 1.03;
+  letter-spacing: -0.023em;
+}
+.detail svg {
+  width: 1.55em;
+  flex: none;
+  color: #ffbc65;
+  overflow: visible;
+  margin-top: 0.1em;
+  stroke-width: max(1.15px, 0.03em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro,
+  .detail em {
+    animation: arrive 740ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .detail em {
+    animation-delay: 130ms;
+  }
+  .detail path {
+    stroke-dasharray: 1;
+    animation: draw 850ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+.ink {
+  animation: print 0.85s ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title svg {
+    animation: uncover 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes uncover {
+    from {
+      clip-path: inset(0 0 80%);
+      transform: translateY(8%);
+    }
+    to {
+      clip-path: inset(0);
+      transform: translateY(0);
+    }
+  }
+}
+@keyframes print {
+  from {
+    opacity: 0.27;
+  }
+}
+.controls[data-ready="false"] {
+  visibility: hidden;
+}
+.controls {
+  min-height: 46px;
+}
+.controls button {
+  cursor: pointer;
+  height: 44px;
+  justify-content: center;
+  width: clamp(44px, 5vw, 80px);
+  padding: 4px;
+}
+.controls button:focus-visible {
+  outline-color: var(--amber);
+}
+.controls span {
+  width: 100%;
+  height: 2px;
+  background: #ffffff65;
+  border-radius: 4px;
+}
+.controls button:hover span {
+  background: #fff9;
+}
+.controls i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+}
+.controls .pause {
+  margin-left: 1.3rem;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.pause:hover {
+  color: var(--night);
+  background: var(--paper);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .backdrop img {
+    object-position: 74% center;
+  }
+  .backdrop img[data-scene="1"] {
+    object-position: 80% center;
+  }
+  .backdrop img[data-scene="2"] {
+    object-position: 79% center;
+  }
+  .title {
+    height: 30vw;
+  }
+  .intro {
+    font-size: clamp(1rem, 4.65vw, 1.5rem);
+  }
+  .detail {
+    font-size: clamp(1.45rem, 7.5vw, 3rem);
+  }
+  .shade {
+    background: linear-gradient(
+      0deg,
+      #04101efa,
+      rgba(5, 14, 24, 0.66) 32%,
+      transparent 64%
+    );
+  }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  .content {
+    padding-bottom: max(1.45rem, env(safe-area-inset-bottom), 3svh);
+  }
+  .rail {
+    display: block;
+    margin-top: 1.3rem;
+  }
+  .caption {
+    margin-bottom: clamp(0.6rem, 1.55svh, 1.5rem);
+  }
+  .controls {
+    margin-top: clamp(1rem, 4svh, 3rem);
+    justify-content: flex-start;
+  }
+  .controls .pause {
+    margin-left: auto;
+  }
+  .controls button {
+    width: 16%;
+    min-width: 44px;
+  }
+  .controls button:first-child {
+    padding-left: 0;
+  }
+  .title {
+    height: 32vw;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .content {
+    padding-block: 0 1rem;
+  }
+  .rail {
+    margin-top: 0.3rem;
+  }
+  .caption {
+    margin-bottom: 0.25rem;
+  }
+  .intro {
+    font-size: clamp(0.9rem, 4.1svh, 1.24rem);
+  }
+  .detail {
+    font-size: clamp(1.45rem, min(7.5vw, 8.4svh), 2.65rem);
+  }
+  .controls .pause {
+    margin-left: 0.5rem;
+  }
+  .title {
+    width: 72%;
+    height: 34svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls[data-ready="false"] {
+    display: none;
+  }
+  .title,
+  .rail,
+  .shade,
+  .backdrop,
+  .backdrop img,
+  .backdrop img[data-active="true"],
+  .caption,
+  .ink,
+  .controls i {
+    animation: none;
+    transition: none;
+    transform: none;
+    opacity: 1;
+  }
+  .backdrop img:not([data-active="true"]) {
+    opacity: 0;
+  }
+}

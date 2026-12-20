@@ -1,553 +1,275 @@
 'use client'
 
-import {
-  ExpandLess as ExpandLessIcon,
-  ExpandMore as ExpandMoreIcon,
-  Menu as MenuIcon,
-  Phone as PhoneIcon,
-} from '@mui/icons-material'
-import {
-  AppBar,
-  Box,
-  Button,
-  Collapse,
-  Container,
-  Drawer,
-  Grow,
-  IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Popper,
-  Stack,
-  Toolbar,
-  Typography,
-  useTheme,
-} from '@mui/material'
-import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
-import { contactInfo, HEADER_HEIGHT, sectionIds } from '../../data/constants'
-import { services } from '../../data/services'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { track } from '@/components/track'
+import { HomeSectionLink } from '@/components/ui/HomeSectionLink'
+import { IntentLink } from '@/components/ui/IntentLink'
+import { Logo } from '@/components/ui/Logo'
+import { contactInfo, sectionIds } from '@/data/constants'
+import { services } from '@/data/serviceCards'
+import styles from './Header.module.css'
 
-const dropdownNavItems = [
-  { label: 'Markalar', href: `/#${sectionIds.brands}` },
-  { label: 'Galeri', href: `/#${sectionIds.gallery}` },
-  { label: 'İletişim', href: `/#${sectionIds.contact}` },
-]
+type MenuLocation = 'header' | 'mobile_menu'
 
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false)
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
-  const servicesOpen = Boolean(anchorEl)
-  const theme = useTheme()
+  const pathname = usePathname()
+  const home = pathname === '/'
+  const [atTop, setAtTop] = useState(true)
+  const [phoneVisible, setPhoneVisible] = useState(false)
+  const menu = useRef<HTMLDetailsElement>(null)
+  const catalog = useRef<HTMLDetailsElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const menuTimer = useRef<number | undefined>(undefined)
+  const overHero = home && atTop && !expanded
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen)
+  function syncExpanded() {
+    setExpanded(Boolean(menu.current?.open || catalog.current?.open))
   }
 
-  const handleServicesOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget)
+  function cancelTimer() {
+    window.clearTimeout(menuTimer.current)
   }
 
-  const handleServicesClose = () => {
-    setAnchorEl(null)
+  function revealCatalog() {
+    cancelTimer()
+    menuTimer.current = window.setTimeout(() => {
+      if (!catalog.current || catalog.current.open) return
+      catalog.current.open = true
+      track('menu_toggle', {
+        location: 'header',
+        menu: 'services',
+        action: 'open',
+        method: 'hover',
+      })
+      syncExpanded()
+    }, 100)
   }
 
-  const drawer = (
-    <Box
-      sx={{
-        height: '100%',
-        bgcolor: 'background.default',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+  function dismissCatalog() {
+    cancelTimer()
+    menuTimer.current = window.setTimeout(() => {
+      const panel = catalog.current
+      if (panel && !panel.querySelector('a:focus-visible')) panel.open = false
+    }, 160)
+  }
+
+  useEffect(() => {
+    function close() {
+      window.clearTimeout(menuTimer.current)
+      if (menu.current) menu.current.open = false
+      if (catalog.current) catalog.current.open = false
+      setExpanded(false)
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+      window.clearTimeout(menuTimer.current)
+      const active = catalog.current?.open ? catalog.current : menu.current
+      if (active?.open) {
+        const mobile = active === menu.current
+        track('menu_toggle', {
+          location: mobile ? 'mobile_menu' : 'header',
+          menu: mobile ? 'main' : 'services',
+          method: 'escape',
+          action: 'close',
+        })
+        active.open = false
+        active.querySelector('summary')?.focus()
+      }
+    }
+    function outside(e: Event) {
+      for (const dropdown of [menu.current, catalog.current]) {
+        if (dropdown?.open && !dropdown.contains(e.target as Node)) {
+          dropdown.open = false
+        }
+      }
+    }
+    function chosen(e: MouseEvent) {
+      if (e.target instanceof Element && e.target.closest('a')) close()
+    }
+    const hero = document.getElementById(sectionIds.hero)
+    function sync() {
+      setAtTop(
+        hero
+          ? hero.getBoundingClientRect().bottom >=
+              document.documentElement.clientHeight - 32
+          : window.scrollY < 32,
+      )
+    }
+    const desktop = window.matchMedia('(min-width: 891px)')
+    desktop.addEventListener('change', close)
+    close()
+    sync()
+    setPhoneVisible(false)
+    const observer = new IntersectionObserver(
+      (entries) => setPhoneVisible(entries[0].isIntersecting),
+      { rootMargin: '-72px 0px 0px' },
+    )
+    const directNumber = document.querySelector('[data-contact-phone]')
+    if (directNumber) observer.observe(directNumber)
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('click', chosen)
+    return () => {
+      window.clearTimeout(menuTimer.current)
+      desktop.removeEventListener('change', close)
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('click', chosen)
+    }
+  }, [pathname])
+
+  const servicesLink = (location: MenuLocation) => (
+    <Link
+      href="/hizmetler"
+      data-umami-event="navigation_click"
+      data-umami-event-location={location}
+      data-umami-event-destination="services"
+      aria-current={pathname === '/hizmetler' ? 'page' : undefined}
     >
-      <Box
-        sx={{
-          py: 3,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 1,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          flexShrink: 0,
-        }}
-      >
-        <Box
-          sx={{
-            borderRadius: '14px',
-            p: 0.5,
-            display: 'flex',
-            boxShadow: `0 2px 12px ${theme.palette.primary.main}30`,
-          }}
-        >
-          <Image
-            src="/favicon.ico"
-            alt="Orhan Elektrik Elektronik Logo"
-            width={36}
-            height={36}
-            priority
-            style={{ borderRadius: '10px' }}
-          />
-        </Box>
-        <Stack spacing={-0.2}>
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{
-              fontWeight: 900,
-              fontSize: '1.1rem',
-              letterSpacing: '-0.03em',
-              lineHeight: 1.2,
-              background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            ORHAN
-          </Typography>
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.65rem',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: 'primary.main',
-              lineHeight: 1.1,
-            }}
-          >
-            ELEKTRİK
-          </Typography>
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 600,
-              fontSize: '0.55rem',
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              color: 'text.secondary',
-              lineHeight: 1,
-            }}
-          >
-            ELEKTRONİK
-          </Typography>
-        </Stack>
-      </Box>
-
-      <Box
-        onClick={handleDrawerToggle}
-        sx={{
-          flex: 1,
-          overflowY: 'auto',
-          textAlign: 'center',
-        }}
-      >
-        <List sx={{ pt: 2, pb: 0 }}>
-          <ListItem disablePadding>
-            <ListItemButton
-              component={Link}
-              href="/"
-              sx={{ textAlign: 'center', py: 2 }}
-            >
-              <ListItemText
-                primary="Ana Sayfa"
-                slotProps={{
-                  primary: { sx: { fontWeight: 600 }, color: 'text.primary' },
-                }}
-              />
-            </ListItemButton>
-          </ListItem>
-
-          <ListItem disablePadding>
-            <ListItemButton
-              onClick={(e) => {
-                e.stopPropagation()
-                setMobileServicesOpen((prev) => !prev)
-              }}
-              sx={{ textAlign: 'center', py: 2 }}
-            >
-              <ListItemText
-                primary="Hizmetlerimiz"
-                slotProps={{
-                  primary: { sx: { fontWeight: 600 }, color: 'text.primary' },
-                }}
-              />
-              {mobileServicesOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-            </ListItemButton>
-          </ListItem>
-
-          <Collapse in={mobileServicesOpen} timeout="auto" unmountOnExit>
-            <List sx={{ py: 0 }}>
-              <ListItem disablePadding>
-                <ListItemButton
-                  component={Link}
-                  href="/hizmetler"
-                  sx={{
-                    textAlign: 'center',
-                    py: 1.5,
-                    color: 'primary.main',
-                  }}
-                >
-                  <ListItemText
-                    primary="Tüm Hizmetleri Gör"
-                    slotProps={{
-                      primary: {
-                        sx: { fontWeight: 700, fontSize: '0.85rem' },
-                      },
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-              {services.map((service) => (
-                <ListItem key={service.slug} disablePadding>
-                  <ListItemButton
-                    component={Link}
-                    href={`/hizmetler/${service.slug}`}
-                    sx={{ textAlign: 'center', py: 1.2 }}
-                  >
-                    <ListItemText
-                      primary={service.title}
-                      slotProps={{
-                        primary: {
-                          sx: { fontSize: '0.875rem' },
-                          color: 'text.primary',
-                        },
-                      }}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </Collapse>
-
-          {[
-            { label: 'Markalar', href: `/#${sectionIds.brands}` },
-            { label: 'Galeri', href: `/#${sectionIds.gallery}` },
-            { label: 'İletişim', href: `/#${sectionIds.contact}` },
-          ].map((item) => (
-            <ListItem key={item.label} disablePadding>
-              <ListItemButton
-                component={Link}
-                href={item.href}
-                sx={{ textAlign: 'center', py: 2 }}
-              >
-                <ListItemText
-                  primary={item.label}
-                  slotProps={{
-                    primary: { sx: { fontWeight: 600 }, color: 'text.primary' },
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-      </Box>
-
-      <Box
-        sx={{
-          p: 2,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          flexShrink: 0,
-        }}
-      >
-        <Button
-          fullWidth
-          variant="contained"
-          href={`tel:${contactInfo.phone}`}
-          startIcon={<PhoneIcon />}
-          data-umami-event="call_click"
-          data-umami-event-location="header_drawer"
-          sx={{ py: 1.5, borderRadius: 2 }}
-        >
-          Hemen Ara
-        </Button>
-      </Box>
-    </Box>
+      Hizmetlerimiz
+    </Link>
   )
-
-  return (
-    <AppBar position="sticky" elevation={0}>
-      <Container maxWidth="lg">
-        <Toolbar
-          disableGutters
-          sx={{ justifyContent: 'space-between', height: HEADER_HEIGHT }}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
-            component={Link}
-            href={`/#${sectionIds.hero}`}
-            sx={{
-              alignItems: 'center',
-              textDecoration: 'none',
-              color: 'text.primary',
-              '&:hover': {
-                '& .logo-icon': {
-                  transform: 'scale(1.05)',
-                  boxShadow: `0 4px 20px ${theme.palette.primary.main}40`,
-                },
-              },
-            }}
-          >
-            <Box
-              className="logo-icon"
-              sx={{
-                borderRadius: '14px',
-                p: 0.5,
-                display: 'flex',
-                boxShadow: `0 2px 12px ${theme.palette.primary.main}30`,
-                transition: 'all 0.3s ease',
-              }}
-            >
-              <Image
-                src="/favicon.ico"
-                alt="Orhan Elektrik Elektronik Logo"
-                width={36}
-                height={36}
-                style={{ borderRadius: '10px' }}
-              />
-            </Box>
-            <Stack spacing={-0.2}>
-              <Typography
-                variant="h6"
-                noWrap
-                component="div"
-                sx={{
-                  fontWeight: 900,
-                  fontSize: '1.1rem',
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1.2,
-                  background: `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                ORHAN
-              </Typography>
-              <Typography
-                variant="caption"
-                noWrap
-                component="div"
-                sx={{
-                  fontWeight: 700,
-                  fontSize: '0.65rem',
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: 'primary.main',
-                  lineHeight: 1.1,
-                }}
-              >
-                ELEKTRİK
-              </Typography>
-              <Typography
-                variant="caption"
-                noWrap
-                component="div"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: '0.55rem',
-                  letterSpacing: '0.15em',
-                  textTransform: 'uppercase',
-                  color: 'text.secondary',
-                  lineHeight: 1,
-                }}
-              >
-                ELEKTRONİK
-              </Typography>
-            </Stack>
-          </Stack>
-
-          <Box
-            sx={{
-              display: { xs: 'none', md: 'flex' },
-              gap: 1,
-              alignItems: 'center',
-            }}
-          >
-            <Button
-              component={Link}
-              href="/"
-              variant="text"
-              sx={{
-                color: 'text.secondary',
-                fontWeight: 600,
-                px: 2,
-                '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
-              }}
-            >
-              Ana Sayfa
-            </Button>
-
-            <Box
-              sx={{ position: 'relative' }}
-              onMouseEnter={handleServicesOpen}
-              onMouseLeave={handleServicesClose}
-            >
-              <Button
-                component={Link}
-                href="/hizmetler"
-                endIcon={
-                  <ExpandMoreIcon
-                    sx={{
-                      transition: 'transform 0.2s',
-                      transform: servicesOpen ? 'rotate(180deg)' : 'rotate(0)',
-                    }}
-                  />
-                }
-                variant="text"
-                aria-expanded={servicesOpen}
-                aria-haspopup="true"
-                sx={{
-                  color: 'text.secondary',
-                  fontWeight: 600,
-                  px: 2,
-                  '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
-                }}
-              >
-                Hizmetlerimiz
-              </Button>
-              <Popper
-                open={servicesOpen}
-                anchorEl={anchorEl}
-                transition
-                placement="bottom-start"
-                role="menu"
-                sx={{ zIndex: 1300 }}
-              >
-                {({ TransitionProps }) => (
-                  <Grow
-                    {...TransitionProps}
-                    style={{ transformOrigin: 'top left' }}
-                  >
-                    <Paper
-                      elevation={4}
-                      sx={{
-                        mt: 1,
-                        minWidth: 240,
-                        borderRadius: 2,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                      }}
-                    >
-                      <List sx={{ py: 1 }}>
-                        <ListItemButton
-                          component={Link}
-                          href="/hizmetler"
-                          onClick={handleServicesClose}
-                          role="menuitem"
-                          sx={{
-                            py: 1.2,
-                            px: 2.5,
-                            borderBottom: '1px solid',
-                            borderColor: 'divider',
-                          }}
-                        >
-                          <ListItemText
-                            primary="Tüm Hizmetleri Gör"
-                            slotProps={{
-                              primary: {
-                                sx: { fontWeight: 700, fontSize: '0.85rem' },
-                                color: 'primary.main',
-                              },
-                            }}
-                          />
-                        </ListItemButton>
-                        {services.map((service) => (
-                          <ListItemButton
-                            key={service.slug}
-                            component={Link}
-                            href={`/hizmetler/${service.slug}`}
-                            onClick={handleServicesClose}
-                            role="menuitem"
-                            sx={{ py: 1, px: 2.5 }}
-                          >
-                            <ListItemText
-                              primary={service.title}
-                              slotProps={{
-                                primary: {
-                                  sx: { fontSize: '0.85rem' },
-                                  color: 'text.primary',
-                                },
-                              }}
-                            />
-                          </ListItemButton>
-                        ))}
-                      </List>
-                    </Paper>
-                  </Grow>
-                )}
-              </Popper>
-            </Box>
-
-            {dropdownNavItems.map((item) => (
-              <Button
-                key={item.label}
-                component={Link}
-                href={item.href}
-                variant="text"
-                sx={{
-                  color: 'text.secondary',
-                  fontWeight: 600,
-                  px: 2,
-                  '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
-                }}
-              >
-                {item.label}
-              </Button>
-            ))}
-            <Button
-              variant="contained"
-              href={`tel:${contactInfo.phone}`}
-              startIcon={<PhoneIcon />}
-              data-umami-event="call_click"
-              data-umami-event-location="header_desktop"
-              sx={{ ml: 2, borderRadius: '50px', px: 3 }}
-            >
-              Hemen Ara
-            </Button>
-          </Box>
-
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            edge="start"
-            onClick={handleDrawerToggle}
-            sx={{ display: { md: 'none' }, color: 'text.primary' }}
-          >
-            <MenuIcon />
-          </IconButton>
-        </Toolbar>
-      </Container>
-      <Drawer
-        variant="temporary"
-        open={mobileOpen}
-        onClose={handleDrawerToggle}
-        ModalProps={{
-          keepMounted: true,
-        }}
-        aria-label="Navigasyon menüsü"
-        sx={{
-          display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': {
-            boxSizing: 'border-box',
-            width: 280,
-            borderTopLeftRadius: 0,
-            borderBottomLeftRadius: 0,
-          },
-        }}
-        anchor="right"
+  const navigation = (location: MenuLocation) => (
+    <>
+      <HomeSectionLink
+        data-umami-event="navigation_click"
+        data-umami-event-location={location}
+        data-umami-event-destination="gallery"
+        section={sectionIds.gallery}
       >
-        {drawer}
-      </Drawer>
-    </AppBar>
+        Galeri
+      </HomeSectionLink>
+      <IntentLink
+        href="/iletisim"
+        data-umami-event="navigation_click"
+        data-umami-event-location={location}
+        data-umami-event-destination="contact"
+        aria-current={pathname === '/iletisim' ? 'page' : undefined}
+      >
+        İletişim
+      </IntentLink>
+    </>
+  )
+  const allServices = (location: MenuLocation) =>
+    services.map(({ slug, cardTitle }, index) => (
+      <IntentLink
+        key={slug}
+        data-umami-event="service_click"
+        data-umami-event-location={location}
+        data-umami-event-service={slug}
+        data-umami-event-position={index + 1}
+        href={`/hizmetler/${slug}`}
+        aria-current={pathname === `/hizmetler/${slug}` ? 'page' : undefined}
+      >
+        {cardTitle}
+      </IntentLink>
+    ))
+  return (
+    <header
+      className={styles.header}
+      data-home={home}
+      data-transparent={overHero}
+    >
+      <div className={`site-width ${styles.bar}`}>
+        <Logo location="header" light={overHero} />
+        <nav className={styles.desktop} aria-label="Ana menü">
+          <div
+            className={styles.services}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') revealCatalog()
+            }}
+            onPointerDown={cancelTimer}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') dismissCatalog()
+            }}
+          >
+            {servicesLink('header')}
+            <details
+              ref={catalog}
+              className={styles.catalog}
+              onToggle={syncExpanded}
+            >
+              <summary
+                data-umami-event="menu_toggle"
+                data-umami-event-location="header"
+                data-umami-event-menu="services"
+                data-umami-event-action={expanded ? 'close' : 'open'}
+                data-umami-event-method="button"
+                aria-label="Hizmet listesini aç veya kapat"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m5 8 5 5 5-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                  />
+                </svg>
+              </summary>
+              <div className={styles.sheet}>{allServices('header')}</div>
+            </details>
+          </div>
+          {navigation('header')}
+        </nav>
+        {pathname !== '/iletisim' && (
+          <a
+            className={styles.tel}
+            href={contactInfo.tel}
+            aria-label={`Telefonla ara ${contactInfo.phone}`}
+            data-hidden={phoneVisible}
+            data-umami-event="call_click"
+            data-umami-event-location="header"
+          >
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            >
+              <path d="M4 3h3a2 2 0 0 1 2 1.6l.7 3.2a2 2 0 0 1-.6 1.9l-1.3 1.1a15.4 15.4 0 0 0 5.5 5.5l1.1-1.3a2 2 0 0 1 1.9-.6l3.1.7a2 2 0 0 1 1.6 2v3A1.9 1.9 0 0 1 19 22C10.2 21 3 13.7 2 5a1.9 1.9 0 0 1 2-2Z" />
+            </svg>
+            <span>{contactInfo.phone}</span>
+          </a>
+        )}
+        <details ref={menu} className={styles.mobile} onToggle={syncExpanded}>
+          <summary
+            data-umami-event="menu_toggle"
+            data-umami-event-location="mobile_menu"
+            data-umami-event-menu="main"
+            data-umami-event-action={expanded ? 'close' : 'open'}
+            data-umami-event-method="button"
+            aria-label="Menüyü aç veya kapat"
+          >
+            <span />
+          </summary>
+          <nav aria-label="Mobil menü" className={styles.sheet}>
+            <div className={styles.shortcuts}>
+              {servicesLink('mobile_menu')}
+              {navigation('mobile_menu')}
+            </div>
+            {allServices('mobile_menu')}
+          </nav>
+        </details>
+      </div>
+    </header>
   )
 }

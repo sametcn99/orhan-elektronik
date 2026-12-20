@@ -1,11 +1,125 @@
 @import "tailwindcss";
 
-.brand-logo-img {
-  filter: grayscale(100%);
-  opacity: 0.7;
+:root {
+  --page-width: min(87%, 1440px);
+  --section-space: clamp(3.75rem, 7vw, 7.5rem);
+  --radius: 7px;
+  --gap: clamp(1rem, 1.75vw, 1.75rem);
 }
 
-.MuiCard-root:hover .brand-logo-img {
-  filter: grayscale(0%);
-  opacity: 1;
+@media (max-width: 1050px) {
+  :root {
+    --page-width: 91%;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --page-width: 89%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+section[id]:not(#ana-sayfa) {
+  scroll-margin-top: var(--header-height);
+}
+
+.site-width {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+
+.section-space {
+  padding-block: var(--section-space);
+}
+
+.section-title {
+  color: var(--ink);
+  margin-top: 0;
+  font-size: clamp(2rem, 3.65vw, 3.875rem);
+  font-weight: 535;
+  line-height: 1.1;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--copper);
+  font-size: 0.9375rem;
+  font-weight: 630;
+  white-space: nowrap;
+  min-height: 2.75rem;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 3px solid var(--copper);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, summary) {
+    transition: none;
+  }
+}
+
+@font-face {
+  font-family: "Inter TR";
+  src: url("../fonts/inter-tr.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+011E-011F, U+0130, U+015E-015F, U+2020, U+20BA;
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body {
+  color: var(--ink);
+  font-family: "Inter TR", var(--inter), sans-serif;
+  line-height: 1.5;
+  background-color: var(--paper);
+}
+strong,
+b {
+  font-weight: 700;
+}
+body::backdrop {
+  background-color: var(--paper);
+}
+@media print {
+  body {
+    background-color: #fff;
+  }
+}
+::selection {
+  color: var(--night);
+  background: #ffcf8f;
+}
+#main-content {
+  min-height: 65svh;
+}
+.skip-to-content {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 9999;
+  padding: 1rem 1.6rem;
+  color: var(--night);
+  background: var(--amber);
+  transform: translateY(-130%);
+}
+.skip-to-content:focus {
+  transform: none;
 }

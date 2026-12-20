@@ -1,0 +1,78 @@
+.state {
+  min-height: 68svh;
+  padding: clamp(3rem, 6.5vw, 7rem) 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink, #142130);
+  background: var(--paper, #f8f6f1);
+}
+
+.state h1 {
+  font-size: clamp(2.5rem, 5.9vw, 6.75rem);
+  line-height: 1.07;
+  letter-spacing: -0.056em;
+  font-weight: 550;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.state p {
+  color: var(--muted, #565b60);
+  line-height: 1.55;
+  margin: 1.2rem 0 0;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1.625rem;
+  gap: 0.5rem clamp(1.5rem, 3vw, 3rem);
+}
+
+.actions a,
+.actions button {
+  color: inherit;
+  background: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  letter-spacing: -0.015em;
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--accent, var(--copper, #974407));
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.actions a:hover,
+.actions button:hover {
+  color: var(--accent, var(--copper, #974407));
+}
+
+.cable {
+  width: min(100%, 32rem);
+  margin-bottom: clamp(2rem, 3.25vw, 4rem);
+}
+
+.global {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.global .state {
+  box-sizing: border-box;
+  min-height: 100svh;
+  color: var(--paper, #f8f6f1);
+  background: var(--night, #081522);
+  --accent: var(--amber, #ffb654);
+}

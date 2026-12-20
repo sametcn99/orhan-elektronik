@@ -1,548 +1,473 @@
 'use client'
 
 import {
-  ArrowForward as ArrowRightIcon,
-  Build as BuildIcon,
-  Home as HomeIcon,
-  Lightbulb as LightbulbIcon,
-  Phone as PhoneIcon,
-  SatelliteAlt as SatelliteIcon,
-  Security as SecurityIcon,
-  Shield as ShieldIcon,
-  AutoAwesome as SparklesIcon,
-} from '@mui/icons-material'
-import {
-  alpha,
-  Box,
-  Button,
-  Container,
-  Fade,
-  Grid,
-  Stack,
-  Typography,
-  useTheme,
-} from '@mui/material'
-import { useRef } from 'react'
-import { contactInfo, HEADER_HEIGHT, sectionIds } from '../../data/constants'
-import { useOnScreen } from '../../hooks/useOnScreen'
+  AnimatePresence,
+  type MotionValue,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from 'motion/react'
+import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
+import { sectionIds } from '@/data/constants'
+import aydinlatma from '../../../public/hero/aydinlatma.webp'
+import aydinlatmaPortrait from '../../../public/hero/aydinlatma-portrait.webp'
+import elektrik from '../../../public/hero/elektrik.webp'
+import elektrikPortrait from '../../../public/hero/elektrik-portrait.webp'
+import guvenlik from '../../../public/hero/guvenlik.webp'
+import guvenlikPortrait from '../../../public/hero/guvenlik-portrait.webp'
+import styles from './HeroSection.module.css'
+
+const scenes = [
+  {
+    title: 'ELEKTRİK',
+    photo: elektrik.src,
+    portrait: elektrikPortrait.src,
+    trace: 'M2 24H26C43 24 44 5 54 5S64 43 75 43S86 24 102 24H126',
+    caption: ['Ankara’da ev ve iş yerleri için', 'tesisat, bakım ve onarım.'],
+  },
+  {
+    title: 'GÜVENLİK',
+    photo: guvenlik.src,
+    portrait: guvenlikPortrait.src,
+    trace:
+      'M2 24H34Q64 -8 94 24Q64 56 34 24M54 24A10 10 0 1 0 74 24A10 10 0 1 0 54 24M94 24H126',
+    caption: ['Eviniz ve iş yeriniz için', 'kamera ve alarm sistemleri.'],
+  },
+  {
+    title: 'AYDINLATMA',
+    photo: aydinlatma.src,
+    portrait: aydinlatmaPortrait.src,
+    trace:
+      'M2 32H46A18 18 0 0 1 82 32H126M37 22L31 20M46 11L41 6M64 7V1M82 11L87 6M91 22L97 20',
+    caption: ['İç ve dış mekânlarda', 'ışık tasarımı ve montaj.'],
+  },
+]
+
+const sceneMs = 8000
+const sceneAt = (position: number) =>
+  Math.min(scenes.length - 1, Math.floor(position))
+const titleMotion = {
+  enter: (direction: number) => ({ y: `${direction * 100}%`, opacity: 0 }),
+  exit: (direction: number) => ({ y: `${direction * -105}%`, opacity: 0 }),
+}
+const ease = [0.22, 1, 0.36, 1] as const
+
+function trackBounds(element: HTMLElement) {
+  return {
+    start: window.scrollY + element.getBoundingClientRect().top,
+    distance: element.offsetHeight - document.documentElement.clientHeight,
+  }
+}
+
+// Both autoplay and gestures move the same native scroll position. Only drive
+// the pinned part of the track, and yield immediately to other scroll sources.
+function autoScroll(element: HTMLElement) {
+  const listeners = new AbortController()
+  const options = { passive: true, signal: listeners.signal }
+  let frame = 0
+  let timer = 0
+  let lastY = window.scrollY
+  let touching = false
+  let navigationUntil = 0
+
+  function stop() {
+    cancelAnimationFrame(frame)
+    window.clearTimeout(timer)
+  }
+
+  function resume() {
+    const { start, distance } = trackBounds(element)
+    let offset = window.scrollY - start
+    if (offset < 0 || offset >= distance || document.hidden) return
+    lastY = window.scrollY
+    let previous = performance.now()
+    function tick(now: number) {
+      if (window.scrollY !== lastY) return interrupt()
+      const elapsed = Math.max(0, now - previous)
+      previous = now
+      offset += (elapsed * distance) / (sceneMs * scenes.length)
+      if (offset >= distance) offset = 0
+      const top = Math.floor(start + offset)
+      if (top !== lastY) {
+        window.scrollTo({ top, behavior: 'instant' })
+        lastY = window.scrollY
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+  }
+
+  function interrupt() {
+    stop()
+    lastY = window.scrollY
+    if (touching || document.hidden) return
+    const delay = Math.max(450, navigationUntil - performance.now())
+    timer = window.setTimeout(resume, delay)
+  }
+  function touch(event: TouchEvent) {
+    touching = event.touches.length > 0
+    interrupt()
+  }
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY !== lastY) interrupt()
+    },
+    options,
+  )
+  // A smooth anchor jump can take several frames to emit its first scroll
+  // event. Leave the browser in control through that jump and history restore.
+  function navigate() {
+    navigationUntil = performance.now() + 2000
+    interrupt()
+  }
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a[href*="#"]')
+      )
+        navigate()
+      else interrupt()
+    },
+    { ...options, capture: true },
+  )
+  window.addEventListener('popstate', navigate, options)
+  document.addEventListener('visibilitychange', interrupt, options)
+  for (const event of ['wheel', 'keydown', 'resize']) {
+    window.addEventListener(event, interrupt, options)
+  }
+  window.addEventListener('touchstart', touch, options)
+  window.addEventListener('touchend', touch, options)
+  window.addEventListener('touchcancel', touch, options)
+  interrupt()
+  return () => {
+    stop()
+    listeners.abort()
+  }
+}
+
+// The translucent glyphs reveal the actual photograph underneath, so the
+// browser only fetches each frame once. Stretch only the lettering.
+function SceneTitle({
+  scene,
+  tint,
+}: {
+  scene: (typeof scenes)[number]
+  tint?: MotionValue<number>
+}) {
+  const mask = `letters-${scene.title}`
+  return (
+    <svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id={mask}>
+          <text
+            x="0"
+            y="242"
+            fontSize="214"
+            textLength="1000"
+            lengthAdjust="spacingAndGlyphs"
+          >
+            {scene.title}
+          </text>
+        </clipPath>
+        <linearGradient id={`${mask}-ink`} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#fff9ea" offset="0%" stopOpacity=".99" />
+          <stop stopColor="#fff6df" offset="57%" stopOpacity=".89" />
+          <stop stopColor="#ffd192" offset="100%" stopOpacity=".66" />
+        </linearGradient>
+      </defs>
+      <g clipPath={`url(#${mask})`}>
+        <motion.rect
+          style={{ opacity: tint }}
+          width="1000"
+          height="250"
+          fill={`url(#${mask}-ink)`}
+          className={styles.ink}
+        />
+      </g>
+    </svg>
+  )
+}
 
 export function HeroSection() {
-  const ref = useRef(null)
-  const isVisible = useOnScreen(ref)
-  const theme = useTheme()
-  const heroServices = [
-    {
-      label: 'Güvenlik Sistemleri',
-      icon: SecurityIcon,
-      color: theme.palette.primary.main,
-    },
-    { label: 'Bakım ve Tamir', icon: BuildIcon, color: '#f59e0b' },
-    { label: 'Akıllı Ev (KNX)', icon: HomeIcon, color: '#22c55e' },
-    {
-      label: 'Uydu Sistemleri',
-      icon: SatelliteIcon,
-      color: theme.palette.secondary.main,
-    },
-    { label: 'Aydınlatma', icon: LightbulbIcon, color: '#eab308' },
-  ]
+  const hero = useRef<HTMLElement>(null)
+  const [{ active, direction }, setScene] = useState({
+    active: 0,
+    direction: 1,
+  })
+  function show(index: number) {
+    setScene((prev) =>
+      prev.active === index
+        ? prev
+        : { active: index, direction: index > prev.active ? 1 : -1 },
+    )
+  }
+  const [reduced, setReduced] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [ready, setReady] = useState<number[]>([])
+  const [through, setThrough] = useState(0)
+  // First half of this timeline is the pinned sequence. The second half
+  // starts exactly when the bottom of the track reaches the viewport.
+  const { scrollYProgress: timeline } = useScroll({
+    target: hero,
+    offset: ['start start', 'end end', 'end start'],
+  })
+  const position = useTransform(timeline, [0, 0.5], [0, scenes.length])
+  const sceneIndex = useTransform(position, sceneAt)
+  const fill = useTransform(position, (value) => value - sceneAt(value))
+  const scrollYProgress = useTransform(timeline, [0.5, 1], [0, 1])
+  const zoom = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.42, 0.62, 0.82, 1],
+    [1, 1.28, 2.55, 4.9, 7.6, 10],
+  )
+  const fade = useTransform(
+    scrollYProgress,
+    [0, 0.5, 0.68, 0.84, 0.96],
+    [1, 1, 0.88, 0.46, 0],
+  )
+  const rail = useTransform(scrollYProgress, [0, 0.14], [1, 0])
+  const railVisibility = useTransform(scrollYProgress, (v) =>
+    v >= 0.14 ? ('hidden' as const) : ('visible' as const),
+  )
+  const tint = useTransform(scrollYProgress, [0, 0.62, 0.94], [1, 0.94, 0.58])
+  const shade = useTransform(scrollYProgress, [0, 0.55], [1, 0])
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '54%'])
+  const depth = useTransform(scrollYProgress, [0, 1], [1, 1.16])
+  const captionY = useTransform(scrollYProgress, [0, 0.14], [0, -32])
+  useMotionValueEvent(sceneIndex, 'change', (index) => {
+    if (!reduced) show(index)
+  })
+  const playing = !paused && !reduced && ready.length > 1
+  // Keep the nearest decoded frame in view if the requested image is still loading.
+  const current =
+    !ready.length || ready.includes(active)
+      ? active
+      : ready.reduce((last, index) =>
+          Math.abs(index - active) < Math.abs(last - active) ? index : last,
+        )
+  const scene = scenes[current]
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const preference = () => {
+      setReduced(media.matches)
+      if (!media.matches) show(sceneIndex.get())
+    }
+    const element = hero.current
+    if (!element) return
+    let intersects = false
+    const sync = () => setVisible(intersects && !document.hidden)
+    const observer = new IntersectionObserver(([entry]) => {
+      intersects = entry.isIntersecting
+      sync()
+    })
+    observer.observe(element)
+    preference()
+    media.addEventListener('change', preference)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', preference)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [sceneIndex])
+
+  useEffect(() => {
+    if (playing && hero.current) return autoScroll(hero.current)
+  }, [playing])
+
+  // Allow the second frame to decode before fetching the last one.
+  // A direct gesture always takes precedence over the idle callback.
+  useEffect(() => {
+    if (through !== 1 || !visible || !ready.includes(1)) return
+    const load = () => setThrough(2)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(load, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(load, 750)
+    return () => clearTimeout(id)
+  }, [through, visible, ready])
+
+  function select(index: number) {
+    show(index)
+    const element = hero.current
+    if (reduced || !element) return
+    const { start, distance } = trackBounds(element)
+    if (distance <= 0) return
+    const top = Math.ceil(start + (distance * index) / scenes.length)
+    window.scrollTo({ top, behavior: 'instant' })
+  }
+
+  // Next reassigns src when given onError during hydration. Capture later
+  // errors instead and check even a completed frame before marking it ready.
+  function settleFrame(idx: number, image: HTMLImageElement) {
+    if (idx === 0) setThrough((value) => Math.max(1, value))
+    if (idx === 1 && !image.naturalWidth) setThrough(2)
+    if (!image.naturalWidth) {
+      image.style.visibility = 'hidden'
+      return
+    }
+    setReady((old) => (old.includes(idx) ? old : [...old, idx]))
+  }
 
   return (
-    <Box
+    <section
       id={sectionIds.hero}
-      ref={ref}
-      component="section"
-      sx={{
-        minHeight: `calc(100vh - ${HEADER_HEIGHT}px)`,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        overflow: 'hidden',
-        background: `linear-gradient(to bottom, #fff, ${alpha(theme.palette.background.default, 0.5)})`,
-      }}
+      ref={hero}
+      className={styles.sequence}
+      aria-labelledby="hero-title"
     >
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '-20%',
-          left: '-10%',
-          width: '60vw',
-          height: '60vw',
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${alpha(theme.palette.primary.light, 0.25)} 0%, transparent 60%)`,
-          filter: 'blur(80px)',
-          animation:
-            'blob-bounce 25s infinite alternate cubic-bezier(0.4, 0, 0.2, 1)',
-          zIndex: 0,
-          opacity: 0.8,
-          '@keyframes blob-bounce': {
-            '0%': { transform: 'translate(0, 0) scale(1)' },
-            '100%': { transform: 'translate(10%, 10%) scale(1.1)' },
-          },
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: '-10%',
-          right: '-10%',
-          width: '60vw',
-          height: '60vw',
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${alpha(theme.palette.secondary.light, 0.2)} 0%, transparent 60%)`,
-          filter: 'blur(100px)',
-          animation:
-            'blob-bounce-2 30s infinite alternate-reverse cubic-bezier(0.4, 0, 0.2, 1)',
-          zIndex: 0,
-          opacity: 0.6,
-          '@keyframes blob-bounce-2': {
-            '0%': { transform: 'translate(0, 0) scale(1)' },
-            '100%': { transform: 'translate(-10%, -10%) scale(1.1)' },
-          },
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          top: '40%',
-          left: '50%',
-          width: '40vw',
-          height: '40vw',
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.05)} 0%, transparent 70%)`,
-          filter: 'blur(100px)',
-          animation: 'blob-pulse 20s infinite alternate ease-in-out',
-          zIndex: 0,
-          '@keyframes blob-pulse': {
-            '0%': { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.3 },
-            '100%': {
-              transform: 'translate(-40%, -40%) scale(1.2)',
-              opacity: 0.6,
-            },
-          },
-        }}
-      />
-      <Container maxWidth="lg" sx={{ zIndex: 1, position: 'relative' }}>
-        <Grid container spacing={4} sx={{ alignItems: 'center' }}>
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Fade in={isVisible} timeout={800}>
-              <Box>
-                <Box
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    bgcolor: alpha(theme.palette.primary.main, 0.08),
-                    border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
-                    color: 'primary.dark',
-                    px: 2,
-                    py: 0.8,
-                    borderRadius: '20px',
-                    mb: 4,
-                    backdropFilter: 'blur(8px)',
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                  }}
-                >
-                  <SparklesIcon
-                    fontSize="small"
-                    sx={{ color: 'primary.main' }}
+      <div className={styles.hero} data-playing={playing && visible}>
+        <motion.div
+          className={styles.backdrop}
+          style={reduced ? {} : { y, scale: depth }}
+        >
+          {scenes.map(
+            ({ photo, portrait }, idx) =>
+              (idx <= through || idx === active || ready.includes(idx)) && (
+                <picture key={photo}>
+                  <source media="(max-aspect-ratio: 4/5)" srcSet={portrait} />
+                  <Image
+                    data-scene={idx + 1}
+                    alt=""
+                    src={photo}
+                    fill
+                    unoptimized
+                    loading="eager"
+                    fetchPriority={idx === 0 ? 'high' : 'low'}
+                    data-active={current === idx}
+                    onLoad={(e) => settleFrame(idx, e.currentTarget)}
+                    onErrorCapture={(e) => settleFrame(idx, e.currentTarget)}
                   />
-                  <Typography
-                    variant="subtitle2"
-                    sx={{ fontWeight: '700', letterSpacing: '0.05em' }}
-                  >
-                    Ankara'nın En Güvenilir Elektrik Servisi
-                  </Typography>
-                </Box>
-
-                <Typography
-                  variant="h1"
-                  sx={{
-                    fontSize: { xs: '2.5rem', sm: '3.5rem', md: '4.5rem' },
-                    fontWeight: 800,
-                    lineHeight: 1.1,
-                    mb: 3,
-                    color: 'text.primary',
-                    textShadow: '0 4px 20px rgba(0,0,0,0.05)',
-                  }}
-                >
-                  Güvenli ve Modern <br />
-                  <Box
-                    component="span"
-                    sx={{
-                      background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      position: 'relative',
-                      display: 'inline-block',
-                      '&::after': {
-                        content: '""',
-                        position: 'absolute',
-                        bottom: 5,
-                        left: 0,
-                        width: '100%',
-                        height: '8px',
-                        bgcolor: alpha(theme.palette.primary.main, 0.2),
-                        zIndex: -1,
-                        borderRadius: 2,
-                      },
-                    }}
-                  >
-                    Elektrik Çözümleri
-                  </Box>
-                </Typography>
-
-                <Typography
-                  variant="h5"
-                  color="text.secondary"
-                  sx={{
-                    mb: 5,
-                    maxWidth: '550px',
-                    lineHeight: 1.6,
-                    fontWeight: 500,
-                    fontSize: { xs: '1rem', md: '1.25rem' },
-                  }}
-                >
-                  Eviniz ve iş yeriniz için{' '}
-                  <Box
-                    component="span"
-                    color="primary.main"
-                    sx={{ fontWeight: 'bold' }}
-                  >
-                    7/24
-                  </Box>{' '}
-                  profesyonel elektrik, elektronik ve güvenlik sistemleri
-                  servisi.
-                </Typography>
-
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  spacing={2}
-                  sx={{ mb: 7 }}
-                >
-                  <Button
-                    component="a"
-                    href="/hizmetler"
-                    variant="contained"
-                    size="large"
-                    endIcon={<ArrowRightIcon />}
-                    sx={{
-                      borderRadius: '12px',
-                      px: 4,
-                      py: 1.5,
-                      fontSize: '1rem',
-                      fontWeight: 600,
-                      boxShadow: `0 8px 20px ${alpha(theme.palette.primary.main, 0.3)}`,
-                      transition: 'all 0.3s ease',
-                      '&:hover': {
-                        transform: 'translateY(-2px)',
-                        boxShadow: `0 12px 24px ${alpha(theme.palette.primary.main, 0.4)}`,
-                      },
-                    }}
-                  >
-                    Hizmetlerimiz
-                  </Button>
-                  <Button
-                    component="a"
-                    href={`tel:${contactInfo.phone}`}
-                    variant="outlined"
-                    size="large"
-                    startIcon={<PhoneIcon />}
-                    data-umami-event="call_click"
-                    data-umami-event-location="hero"
-                    sx={{
-                      borderRadius: '12px',
-                      px: 4,
-                      py: 1.5,
-                      fontSize: '1rem',
-                      fontWeight: 600,
-                      borderWidth: '2px',
-                      borderColor: alpha(theme.palette.primary.main, 0.3),
-                      color: 'text.primary',
-                      bgcolor: 'rgba(255,255,255,0.5)',
-                      backdropFilter: 'blur(4px)',
-                      '&:hover': {
-                        borderWidth: '2px',
-                        borderColor: 'primary.main',
-                        bgcolor: 'background.paper',
-                        transform: 'translateY(-2px)',
-                      },
-                    }}
-                  >
-                    Hemen Arayın
-                  </Button>
-                </Stack>
-
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  spacing={1}
-                  useFlexGap
-                  sx={{ flexWrap: 'wrap', gap: 1.5 }}
-                >
-                  {heroServices.map((service) => {
-                    const Icon = service.icon
-                    const color = service.color
-                    return (
-                      <Box
-                        key={service.label}
-                        sx={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 1,
-                          px: 1.5,
-                          py: 1,
-                          borderRadius: '12px',
-                          bgcolor: alpha(color, 0.08),
-                          border: `1px solid ${alpha(color, 0.25)}`,
-                          color,
-                          fontWeight: 600,
-                          fontSize: '0.9rem',
-                          transition: 'all 0.2s ease',
-                          '&:hover': {
-                            bgcolor: alpha(color, 0.14),
-                            transform: 'translateY(-2px)',
-                          },
-                        }}
-                      >
-                        <Icon sx={{ fontSize: 18, opacity: 0.9 }} />
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                          {service.label}
-                        </Typography>
-                      </Box>
-                    )
-                  })}
-                </Stack>
-              </Box>
-            </Fade>
-          </Grid>
-
-          <Grid
-            size={{ md: 5 }}
-            sx={{ display: { xs: 'none', md: 'block' }, position: 'relative' }}
+                </picture>
+              ),
+          )}
+          <motion.div
+            className={styles.shade}
+            style={reduced ? {} : { opacity: shade }}
+          />
+        </motion.div>
+        <div className={`site-width ${styles.content}`}>
+          <h1 id="hero-title" className="sr-only">
+            Ankara’da elektrik, güvenlik ve aydınlatma sistemleri
+          </h1>
+          <motion.div
+            className={styles.caption}
+            style={reduced ? {} : { y: captionY, opacity: rail }}
           >
-            {/* Dynamic Glass Cards Composition */}
-            <Box
-              sx={{
-                position: 'relative',
-                height: 450,
-                width: '100%',
-                perspective: '1000px',
-              }}
-            >
-              {/* Background Glow */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: '320px',
-                  height: '320px',
-                  borderRadius: '50%',
-                  background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.2)} 0%, transparent 70%)`,
-                  filter: 'blur(40px)',
-                  zIndex: 0,
-                }}
-              />
-
-              {/* Main Card */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: '15%',
-                  left: '10%',
-                  right: '10%',
-                  bgcolor: 'background.paper', // Fallback
-                  background: alpha('#fff', 0.8),
-                  backdropFilter: 'blur(20px)',
-                  borderRadius: '24px',
-                  p: 3,
-                  boxShadow: '0 25px 50px -12px rgba(0,0,0,0.15)',
-                  border: '1px solid rgba(255,255,255,0.8)',
-                  transform: 'rotateY(-10deg) rotateX(5deg)',
-                  zIndex: 2,
-                  animation: 'float 6s ease-in-out infinite',
-                  '@keyframes float': {
-                    '0%, 100%': {
-                      transform: 'rotateY(-10deg) rotateX(5deg) translateY(0)',
-                    },
-                    '50%': {
-                      transform:
-                        'rotateY(-10deg) rotateX(5deg) translateY(-15px)',
-                    },
-                  },
-                }}
+            <p key={current}>
+              <span className={styles.intro}>{scene.caption[0]}</span>{' '}
+              <span className={styles.detail}>
+                <svg
+                  viewBox="0 0 128 48"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={scene.trace}
+                    pathLength="1"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+                <em>{scene.caption[1]}</em>
+              </span>
+            </p>
+          </motion.div>
+          <motion.div
+            className={styles.title}
+            style={reduced ? {} : { scale: zoom, opacity: fade }}
+            aria-hidden="true"
+          >
+            <AnimatePresence initial={false} custom={direction}>
+              <motion.div
+                key={current}
+                variants={titleMotion}
+                custom={direction}
+                initial={reduced ? false : 'enter'}
+                animate={{ y: '0%', opacity: 1 }}
+                exit={reduced ? undefined : 'exit'}
+                transition={{ duration: reduced ? 0 : 0.62, ease }}
               >
-                <Stack spacing={2}>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
+                <SceneTitle scene={scene} tint={reduced ? undefined : tint} />
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+          <motion.div
+            className={styles.rail}
+            style={reduced ? {} : { opacity: rail, visibility: railVisibility }}
+          >
+            <div className={styles.controls} data-ready={ready.length > 1}>
+              {scenes.map(({ title }, i) => (
+                <button
+                  type="button"
+                  key={title}
+                  data-umami-event="hero_select"
+                  data-umami-event-location="hero"
+                  data-umami-event-slide={title}
+                  data-umami-event-previous={scene.title}
+                  disabled={ready.length === 0}
+                  aria-pressed={current === i}
+                  aria-label={`${title.toLocaleLowerCase('tr')} görselini göster`}
+                  onClick={() => select(i)}
+                >
+                  <span>
+                    {current === i ? (
+                      <motion.i style={{ scaleX: reduced ? 1 : fill }} />
+                    ) : (
+                      !reduced && i < current && <i />
+                    )}
+                  </span>
+                </button>
+              ))}
+              {!reduced && (
+                <button
+                  type="button"
+                  className={styles.pause}
+                  data-umami-event="hero_playback"
+                  data-umami-event-location="hero"
+                  data-umami-event-action={paused ? 'play' : 'pause'}
+                  data-umami-event-slide={scene.title}
+                  aria-label={
+                    paused
+                      ? 'Görsel geçişlerini başlat'
+                      : 'Görsel geçişlerini durdur'
+                  }
+                  onClick={() => {
+                    if (paused && scrollYProgress.get() > 0) select(current)
+                    setPaused(!paused)
+                  }}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    aria-hidden="true"
                   >
-                    <Typography variant="h6" sx={{ fontWeight: '800' }}>
-                      Canlı Durum
-                    </Typography>
-                    <Box
-                      sx={{
-                        px: 1,
-                        py: 0.5,
-                        bgcolor: alpha(theme.palette.success.main, 0.1),
-                        color: 'success.main',
-                        borderRadius: '20px',
-                        fontSize: '0.75rem',
-                        fontWeight: 'bold',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: '50%',
-                          bgcolor: 'currentColor',
-                          animation: 'blink 2s infinite',
-                        }}
-                      />
-                      Aktif
-                    </Box>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      p: 2,
-                      bgcolor: alpha(theme.palette.background.default, 0.6),
-                      borderRadius: '16px',
-                    }}
-                  >
-                    <Stack
-                      direction="row"
-                      spacing={2}
-                      sx={{ alignItems: 'center' }}
-                    >
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: '50%',
-                          bgcolor: 'primary.main',
-                          color: '#fff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <PhoneIcon fontSize="small" />
-                      </Box>
-                      <Box>
-                        <Typography variant="body2" color="text.secondary">
-                          Çağrı Merkezi
-                        </Typography>
-                        <Typography
-                          variant="subtitle2"
-                          sx={{ fontWeight: 'bold' }}
-                        >
-                          Çevrimiçi
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      p: 2,
-                      bgcolor: alpha(theme.palette.background.default, 0.6),
-                      borderRadius: '16px',
-                    }}
-                  >
-                    <Stack
-                      direction="row"
-                      spacing={2}
-                      sx={{ alignItems: 'center' }}
-                    >
-                      <Box
-                        sx={{
-                          width: 40,
-                          height: 40,
-                          borderRadius: '50%',
-                          bgcolor: 'secondary.main',
-                          color: '#fff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <ShieldIcon fontSize="small" />
-                      </Box>
-                      <Box>
-                        <Typography variant="body2" color="text.secondary">
-                          Ekip Durumu
-                        </Typography>
-                        <Typography
-                          variant="subtitle2"
-                          sx={{ fontWeight: 'bold' }}
-                        >
-                          Saha Operasyonu
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  </Box>
-                </Stack>
-              </Box>
-
-              {/* Floating Satisfaction Badge */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  bottom: '10%',
-                  right: '0%',
-                  bgcolor: '#fff',
-                  borderRadius: '20px',
-                  p: 2,
-                  boxShadow: '0 15px 35px -5px rgba(0,0,0,0.1)',
-                  zIndex: 3,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 2,
-                  animation: 'float-delayed 7s ease-in-out infinite',
-                  '@keyframes float-delayed': {
-                    '0%, 100%': { transform: 'translateY(0)' },
-                    '50%': { transform: 'translateY(-10px)' },
-                  },
-                }}
-              >
-                <Box sx={{ textAlign: 'center' }}>
-                  <Typography
-                    variant="h4"
-                    sx={{ fontWeight: '800', lineHeight: 1 }}
-                    color="warning.main"
-                  >
-                    4.9
-                  </Typography>
-                  <Stack direction="row" sx={{ color: 'warning.main' }}>
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <Box key={i} component="span" sx={{ fontSize: '12px' }}>
-                        ★
-                      </Box>
-                    ))}
-                  </Stack>
-                </Box>
-                <Box>
-                  <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                    Müşteri Puanı
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    500+ Yorum
-                  </Typography>
-                </Box>
-              </Box>
-            </Box>
-          </Grid>
-        </Grid>
-      </Container>
-    </Box>
+                    <path
+                      d={
+                        paused
+                          ? 'M7 4 20 12 7 20Z'
+                          : 'M6 5H10V19H6ZM14 5H18V19H14Z'
+                      }
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
   )
 }

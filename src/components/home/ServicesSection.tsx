@@ -1,160 +1,222 @@
 'use client'
 
-import { alpha, useMediaQuery, useTheme } from '@mui/material'
-import {
-  type MotionValue,
-  motion,
-  useScroll,
-  useTransform,
-} from 'framer-motion'
-import { useRef } from 'react'
-import { services } from '@/data/services'
-import { sectionIds } from '../../data/constants'
-import { SectionBackground } from '../ui/SectionBackground'
-import { SectionContainer } from '../ui/SectionContainer'
-import { SectionHeader } from '../ui/SectionHeader'
+import { type FocusEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useSectionPhotos } from '@/components/ui/SectionPhoto'
+import { HEADER_HEIGHT, sectionIds } from '@/data/constants'
+import { services } from '@/data/serviceCards'
+import { ServiceCard } from '../ui/ServiceCard'
+import styles from './ServicesSection.module.css'
 
-type Service = (typeof services)[number]
-
-type StickyServiceCardProps = {
-  i: number
-  service: Service
-  progress: MotionValue<number>
-  range: [number, number]
-  targetScale: number
-  isMobile: boolean
-}
-
-const StickyServiceCard = ({
-  i,
-  service,
-  progress,
-  range,
-  targetScale,
-  isMobile,
-}: StickyServiceCardProps) => {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const scale = useTransform(progress, range, [1, targetScale])
-  const Icon = service.icon
-
-  // Mobil için daha küçük offset, masaüstü için mevcut değerler
-  const topOffset = isMobile
-    ? `calc(-2vh + ${i * 12 + 80}px)`
-    : `calc(-6vh + ${i * 18 + 200}px)`
-
-  return (
-    <div
-      ref={cardRef}
-      className="sticky top-0 flex items-center justify-center px-4 md:px-0"
-    >
-      <motion.div
-        style={{
-          scale,
-          top: topOffset,
-        }}
-        className="group relative -top-1/4 flex h-[280px] md:h-[360px] w-full max-w-5xl origin-top flex-col overflow-hidden rounded-2xl md:rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_-25px_rgba(15,23,42,0.4)] md:shadow-[0_30px_80px_-35px_rgba(15,23,42,0.45)] transition-all duration-500"
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(circle at 20% 20%, ${alpha(
-              service.color,
-              0.18,
-            )}, transparent 42%), radial-gradient(circle at 80% 8%, ${alpha(
-              service.color,
-              0.12,
-            )}, transparent 36%), linear-gradient(140deg, ${alpha(
-              service.color,
-              0.08,
-            )}, rgba(255,255,255,0.92))`,
-          }}
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/40 to-white" />
-
-        <div className="relative z-10 grid h-full w-full grid-cols-1 gap-4 md:gap-6 p-5 md:p-8">
-          <div className="flex flex-col gap-3 md:gap-4">
-            <div className="flex items-center gap-2 md:gap-3">
-              <span
-                className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-xl md:rounded-2xl text-white shadow-lg flex-shrink-0"
-                style={{
-                  backgroundColor: service.color,
-                  boxShadow: `0 15px 45px -18px ${alpha(service.color, 0.6)}`,
-                }}
-              >
-                <Icon sx={{ fontSize: isMobile ? 22 : 28 }} />
-              </span>
-              <div className="flex flex-col">
-                <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] md:tracking-[0.35em] text-slate-500/70">
-                  Hizmet
-                </p>
-                <h3 className="text-lg md:text-2xl font-extrabold text-slate-900">
-                  {service.title}
-                </h3>
-              </div>
-            </div>
-
-            <p className="max-w-3xl text-sm md:text-base leading-relaxed text-slate-700">
-              {service.description}
-            </p>
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  )
-}
+// Keep the catalog independent of the order used to lead into the gallery.
+const order = [
+  'bakim-ve-tamir',
+  'garantili-servis',
+  'guvenlik-sistemleri',
+  'interkom-ve-diafon',
+  'uydu-ve-iptv',
+  'yapisal-kablolama-ve-altyapi',
+  'elektrik-panolar-ve-salt',
+  'akilli-bina-otomasyonu-knx',
+  'enerji-verimliligi-danismanlik',
+  'anahtar-priz-ve-aydinlatma',
+]
+const orderedServices = [...services].sort(
+  (a, b) => order.indexOf(a.slug) - order.indexOf(b.slug),
+)
 
 export function ServicesSection() {
-  const container = useRef<HTMLDivElement>(null)
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+  const { section, near } = useSectionPhotos()
+  const stage = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const travel = useRef(0)
 
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ['start start', 'end end'],
-  })
+  const [inRange, setInRange] = useState<Set<number>>(() => new Set([0, 1]))
+  useLayoutEffect(() => {
+    const root = section.current
+    const panel = stage.current
+    const row = track.current
+    if (!root || !panel || !row) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let lastOffset = -1
+    let frame = 0
+    let disposed = false
+    function render() {
+      frame = 0
+      if (!travel.current || !root || !row) return
+      const offset = Math.min(
+        travel.current,
+        Math.max(0, HEADER_HEIGHT - root.getBoundingClientRect().top),
+      )
+      if (offset === lastOffset) return
+      lastOffset = offset
+      row.style.transform = `translate3d(${-offset}px,0,0)`
+    }
+
+    const measure = () => {
+      if (disposed) return
+      // Use a flowing grid for short windows, zoom, and reduced motion.
+      const enabled = !motion.matches && window.innerHeight >= 540
+      root.toggleAttribute('data-sticky', enabled)
+      const last = row.lastElementChild
+      const distance =
+        enabled && last
+          ? last.getBoundingClientRect().right -
+            row.getBoundingClientRect().right
+          : 0
+      if (
+        distance <= 0 ||
+        panel.offsetHeight > window.innerHeight - HEADER_HEIGHT + 1
+      ) {
+        root.removeAttribute('data-sticky')
+        root.style.removeProperty('height')
+        row.style.removeProperty('transform')
+        lastOffset = -1
+        travel.current = 0
+        return
+      }
+      travel.current = distance
+      // Sticky ends when the last image reaches the right content margin.
+      root.style.height = `${panel.offsetHeight + distance}px`
+      render()
+    }
+    const onScroll = () => {
+      if (travel.current && !frame) frame = requestAnimationFrame(render)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(panel)
+    observer.observe(row)
+    measure()
+    // Hydration changes the height of the service list. Align deep links only
+    // after the scroll distance is known, including a return from a detail.
+    const restore = requestAnimationFrame(() => {
+      const { orhanService, ...state } = window.history.state ?? {}
+      const cards = Array.from(row.querySelectorAll('a'))
+      const selected = cards.find((a) => a.dataset.service === orhanService)
+      if (selected) {
+        window.history.replaceState(state, '')
+        if (travel.current) {
+          window.scrollBy({
+            top:
+              root.getBoundingClientRect().top -
+              HEADER_HEIGHT +
+              Math.min(travel.current, selected.offsetLeft),
+            behavior: 'instant',
+          })
+          render()
+        } else {
+          selected.scrollIntoView({ block: 'center', behavior: 'instant' })
+        }
+        selected.focus({ preventScroll: true })
+        return
+      }
+      const anchor = window.location.hash.slice(1)
+      if (Object.values(sectionIds).includes(anchor)) {
+        document.getElementById(anchor)?.scrollIntoView()
+      }
+    })
+    const cards = Array.from(row.children)
+    const preload = new IntersectionObserver(
+      (entries) => {
+        const indexes = entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => cards.indexOf(e.target))
+        if (!indexes.length) return
+        setInRange((previous) => new Set([...previous, ...indexes]))
+        for (const index of indexes) preload.unobserve(cards[index])
+      },
+      { root: panel, rootMargin: '0px 50%' },
+    )
+    for (const card of cards) preload.observe(card)
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.toggleAttribute(
+            'data-peek',
+            entry.intersectionRatio < 0.35,
+          )
+        }
+      },
+      { threshold: 0.35 },
+    )
+    for (const card of row.children) visibility.observe(card)
+    document.fonts.ready.then(measure)
+    motion.addEventListener('change', measure)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      disposed = true
+      observer.disconnect()
+      preload.disconnect()
+      visibility.disconnect()
+      cancelAnimationFrame(restore)
+      motion.removeEventListener('change', measure)
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [section])
+
+  function revealFocusedCard(event: FocusEvent<HTMLAnchorElement>) {
+    const card = event.target
+    const root = section.current
+    const row = track.current
+    if (!root || !row || !card.matches(':focus-visible')) return
+    // Focus can scroll the document before the next transform is painted.
+    requestAnimationFrame(() => {
+      if (!travel.current || document.activeElement !== card) return
+      const shift = HEADER_HEIGHT - root.getBoundingClientRect().top
+      const left = card.offsetLeft
+      if (
+        shift < 0 ||
+        shift > travel.current ||
+        left < shift - 1 ||
+        left + card.offsetWidth > shift + row.clientWidth + 1
+      ) {
+        window.scrollBy({
+          top: Math.min(travel.current, left) - shift,
+          behavior: 'instant',
+        })
+      }
+    })
+  }
 
   return (
-    <SectionContainer
+    <section
+      className={styles.services}
+      ref={section}
       id={sectionIds.services}
-      sx={{
-        bgcolor: 'background.default',
-        position: 'relative',
-        overflowX: 'clip',
-        overflowY: 'visible',
-      }}
+      aria-labelledby="service-heading"
     >
-      <SectionBackground />
-
-      <div className="relative z-10 overflow-x-clip">
-        <SectionHeader
-          overline="HİZMETLERİMİZ"
-          title="Profesyonel Elektrik Çözümleri"
-          description="Modern teknoloji ve uzman kadromuzla tüm elektrik ve elektronik ihtiyaçlarınız için yanınızdayız."
-        />
-        <div
-          ref={container}
-          className="relative mx-auto flex w-full flex-col items-center justify-center pb-[15vh] md:pb-[25vh]"
-        >
-          {services.map((service, i) => {
-            const targetScale = isMobile
-              ? Math.max(0.92, 1 - (services.length - i - 1) * 0.02)
-              : Math.max(0.9, 1 - (services.length - i - 1) * 0.025)
-
-            return (
-              <StickyServiceCard
-                key={service.title}
-                i={i}
+      <div className={styles.stage} ref={stage}>
+        <div className="site-width">
+          <h2 id="service-heading" className="section-title">
+            Profesyonel Elektrik Çözümleri
+          </h2>
+          <div className={styles.track} ref={track}>
+            {orderedServices.map((service, index) => (
+              <ServiceCard
+                key={service.slug}
                 service={service}
-                progress={scrollYProgress}
-                range={[i * 0.1, 1]}
-                targetScale={targetScale}
-                isMobile={isMobile}
+                location="home_services"
+                position={index + 1}
+                near={near && inRange.has(index)}
+                onFocus={revealFocusedCard}
+                onNavigate={() => {
+                  window.history.replaceState(
+                    {
+                      ...window.history.state,
+                      orhanService: service.slug,
+                    },
+                    '',
+                    window.location.pathname + window.location.search,
+                  )
+                }}
               />
-            )
-          })}
+            ))}
+          </div>
         </div>
       </div>
-    </SectionContainer>
+    </section>
   )
 }

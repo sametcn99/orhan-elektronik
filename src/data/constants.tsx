@@ -1,13 +1,9 @@
-import type { SvgIconComponent } from '@mui/icons-material'
-import {
-  EmojiEvents as AwardIcon,
-  AccessTime as ClockIcon,
-} from '@mui/icons-material'
-
+import { businessInfo } from '@/config/site'
 export const contactInfo = {
-  address: 'Murat Mah. Yavuzevler Sk. 18/C Çankaya/Ankara',
-  phone: '+90 532 574 93 92',
-  mapIframe: 'https://maps.app.goo.gl/3nwdPZaG1ac97vb79',
+  address: `${businessInfo.address.streetAddress} ${businessInfo.address.addressLocality}/${businessInfo.address.addressRegion}`,
+  phone: businessInfo.telephone,
+  tel: `tel:${businessInfo.telephone.replaceAll(' ', '')}`,
+  whatsapp: `https://wa.me/${businessInfo.telephone.replace(/\D/g, '')}`,
 }
 
 export const HEADER_HEIGHT = 72
@@ -41,13 +37,8 @@ export type Service = {
   title: string
   description: string
   summary?: string
-  icon: SvgIconComponent
-  color: string
+  cardTitle: string
+  image: string
   highlights: string[]
   subServices: SubService[]
 }
-
-export const stats = [
-  { value: 15, label: 'Yıllık Tecrübe', suffix: '+', icon: AwardIcon },
-  { value: 24, label: 'Saat Destek', suffix: '/7', icon: ClockIcon },
-]

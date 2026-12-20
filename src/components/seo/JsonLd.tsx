@@ -32,21 +32,11 @@ export function LocalBusinessJsonLd() {
       }),
     ),
     sameAs: businessInfo.sameAs,
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '500',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    areaServed: {
-      '@type': 'City',
-      name: 'Ankara',
-    },
+    areaServed: businessInfo.areaServed,
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Elektrik ve Güvenlik Hizmetleri',
-      itemListElement: services.slice(0, 10).map((service, index) => ({
+      itemListElement: services.map((service, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         item: {
@@ -110,14 +100,6 @@ export function WebSiteJsonLd() {
     publisher: {
       '@id': `${SITE_URL}#organization`,
     },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${SITE_URL}/hizmetler?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   }
 
   return (
@@ -137,7 +119,7 @@ export function ContactPageJsonLd() {
     name: 'İletişim',
     url: `${SITE_URL}/iletisim`,
     description:
-      'Orhan Elektrik Elektronik iletişim bilgileri. Telefon, adres ve iletişim formu.',
+      'Orhan Elektrik Elektronik iletişim bilgileri. Telefon, WhatsApp ve adres.',
     mainEntity: {
       '@type': 'Organization',
       '@id': `${SITE_URL}#organization`,
@@ -171,7 +153,7 @@ export function ServiceJsonLd({
   title,
   description,
   slug,
-  serviceType = 'Elektrik ve Güvenlik Hizmeti',
+  serviceType = title,
   highlights,
 }: ServiceJsonLdProps) {
   const jsonLd: Record<string, unknown> = {
@@ -193,10 +175,7 @@ export function ServiceJsonLd({
         ...businessInfo.address,
       },
     },
-    areaServed: {
-      '@type': 'City',
-      name: 'Ankara',
-    },
+    areaServed: businessInfo.areaServed,
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: `${title} Hizmet Paketleri`,
@@ -247,14 +226,15 @@ export function ServiceListJsonLd() {
 }
 
 type BreadcrumbJsonLdProps = {
+  path: string
   items: { name: string; href?: string }[]
 }
 
-export function BreadcrumbJsonLd({ items }: BreadcrumbJsonLdProps) {
+export function BreadcrumbJsonLd({ path, items }: BreadcrumbJsonLdProps) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    '@id': `${SITE_URL}#breadcrumb`,
+    '@id': `${SITE_URL}${path}#breadcrumb`,
     itemListElement: [
       {
         '@type': 'ListItem',

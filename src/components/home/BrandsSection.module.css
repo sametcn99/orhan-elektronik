@@ -1,0 +1,45 @@
+.brands {
+  background: var(--paper);
+}
+
+.filters {
+  position: absolute;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(1rem, 2.6vw, 3rem);
+  padding-block: clamp(2rem, 3.8vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+
+.row li {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.5;
+}
+
+.row span {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 0.94;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.row img {
+  object-fit: contain;
+}
+
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    gap: 1.25rem 7vw;
+  }
+
+  .row li {
+    width: min(100%, 7rem);
+  }
+}

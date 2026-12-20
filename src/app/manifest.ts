@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { colors } from '@/config/colors'
 import { SITE_DESCRIPTION, SITE_NAME, THEME_COLOR } from '@/config/site'
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -8,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: '/',
     display: 'standalone',
-    background_color: '#f8fafc',
+    background_color: colors.paper,
     theme_color: THEME_COLOR,
     icons: [
       {
