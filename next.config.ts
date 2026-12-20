@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
     remotePatterns: [],
+    // The largest optimized source is 1536px. Keep small card widths close
+    // to the actual columns instead of jumping from 384px to 640px.
+    deviceSizes: [480, 640, 720, 828, 960, 1080, 1280, 1536],
+    imageSizes: [128, 192, 256, 320, 384],
   },
   async headers() {
     return [

@@ -98,16 +98,12 @@
 }
 
 .photo {
+  --photo-position: 70% 45%;
   grid-area: photo;
   position: relative;
   min-height: clamp(26rem, 35vw, 37rem);
   border-radius: var(--radius);
   overflow: hidden;
-}
-
-.photo img {
-  object-fit: cover;
-  object-position: 70% 45%;
 }
 
 .highlights {
@@ -181,16 +177,12 @@
 
 .installation {
   position: relative;
+  --photo-position: center 36%;
   align-self: start;
   border-radius: var(--radius);
   overflow: hidden;
   aspect-ratio: 1.08;
   background: var(--line);
-}
-
-.installation img {
-  object-fit: cover;
-  object-position: center 36%;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

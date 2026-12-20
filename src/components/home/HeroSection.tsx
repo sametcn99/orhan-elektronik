@@ -9,7 +9,14 @@ import {
   useTransform,
 } from 'motion/react'
 import Image from 'next/image'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
+import { previewUrl, saveData } from '@/components/ui/photoPreview'
 import { sectionIds } from '@/data/constants'
 import aydinlatma from '../../../public/hero/aydinlatma.webp'
 import aydinlatmaPortrait from '../../../public/hero/aydinlatma-portrait.webp'
@@ -45,6 +52,11 @@ const scenes = [
     caption: ['İç ve dış mekânlarda', 'ışık tasarımı ve montaj.'],
   },
 ]
+
+const poster = {
+  '--poster': `url("${previewUrl('/hero/elektrik.webp')}")`,
+  '--poster-portrait': `url("${previewUrl('/hero/elektrik-portrait.webp')}")`,
+} as CSSProperties
 
 const sceneMs = 8000
 const sceneAt = (position: number) =>
@@ -277,7 +289,7 @@ export function HeroSection() {
   const [paused, setPaused] = useState(false)
   const [visible, setVisible] = useState(false)
   const [ready, setReady] = useState<number[]>([])
-  const [through, setThrough] = useState(0)
+  const [preload, setPreload] = useState(0)
   const position = useMotionValue(0)
   const scrollYProgress = useMotionValue(0)
   const sceneIndex = useTransform(position, sceneAt)
@@ -340,15 +352,18 @@ export function HeroSection() {
   useMotionValueEvent(sceneIndex, 'change', (index) => {
     if (!reduced) show(index)
   })
-  const playing = !paused && !reduced && ready.length > 1
+  const playing = !paused && !reduced && ready.length > 0
   // Keep the nearest decoded frame in view if the requested image is still loading.
-  const current =
+  const background =
     !ready.length || ready.includes(active)
       ? active
       : ready.reduce((last, index) =>
           Math.abs(index - active) < Math.abs(last - active) ? index : last,
         )
-  const scene = scenes[current]
+  const scene = scenes[active]
+  // A direct link to the gallery also moves the timeline to its end.
+  // Don't download that last slide until the visitor returns to the hero.
+  const inView = visible && scrollYProgress.get() < 1
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -390,18 +405,12 @@ export function HeroSection() {
     else if (playing && hero.current) return autoScroll(hero.current)
   }, [mobile, playing])
 
-  // Allow the second frame to decode before fetching the last one.
-  // A direct gesture always takes precedence over the idle callback.
-  useEffect(() => {
-    if (through !== 1 || !visible || !ready.includes(1)) return
-    const load = () => setThrough(2)
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(load, { timeout: 1500 })
-      return () => window.cancelIdleCallback(id)
-    }
-    const id = setTimeout(load, 750)
-    return () => clearTimeout(id)
-  }, [through, visible, ready])
+  // Budget half a slide to decode the next photo. A gesture or a direct
+  // selection can always request it earlier, even when autoplay is paused.
+  const upcoming = useTransform(position, (value) => sceneAt(value + 0.5))
+  useMotionValueEvent(upcoming, 'change', (index) => {
+    if (visible && !reduced && !saveData()) setPreload(index)
+  })
 
   function select(index: number) {
     show(index)
@@ -421,12 +430,12 @@ export function HeroSection() {
   // Next reassigns src when given onError during hydration. Capture later
   // errors instead and check even a completed frame before marking it ready.
   function settleFrame(idx: number, image: HTMLImageElement) {
-    if (idx === 0) setThrough((value) => Math.max(1, value))
-    if (idx === 1 && !image.naturalWidth) setThrough(2)
     if (!image.naturalWidth) {
+      if (!ready.length && idx + 1 < scenes.length) setPreload(idx + 1)
       image.style.visibility = 'hidden'
       return
     }
+    image.style.visibility = ''
     setReady((old) => (old.includes(idx) ? old : [...old, idx]))
   }
 
@@ -437,14 +446,21 @@ export function HeroSection() {
       className={styles.sequence}
       aria-labelledby="hero-title"
     >
-      <div className={styles.hero} data-playing={playing && visible}>
+      <div
+        className={styles.hero}
+        data-playing={playing && visible}
+        style={ready.length ? undefined : poster}
+      >
         <motion.div
           className={styles.backdrop}
           style={reduced ? {} : { y, scale: depth }}
         >
           {scenes.map(
             ({ photo, portrait }, idx) =>
-              (idx <= through || idx === active || ready.includes(idx)) && (
+              (idx === 0 ||
+                ready.includes(idx) ||
+                (idx === preload && (inView || !ready.length)) ||
+                (idx === active && inView)) && (
                 <picture key={photo}>
                   <source media="(max-aspect-ratio: 4/5)" srcSet={portrait} />
                   <Image
@@ -454,8 +470,8 @@ export function HeroSection() {
                     fill
                     unoptimized
                     loading="eager"
-                    fetchPriority={idx === 0 ? 'high' : 'low'}
-                    data-active={current === idx}
+                    fetchPriority={idx === 0 || idx === active ? 'high' : 'low'}
+                    data-active={background === idx}
                     onLoad={(e) => settleFrame(idx, e.currentTarget)}
                     onErrorCapture={(e) => settleFrame(idx, e.currentTarget)}
                   />
@@ -475,7 +491,7 @@ export function HeroSection() {
             className={styles.caption}
             style={reduced ? {} : { y: captionY, opacity: rail }}
           >
-            <p key={current}>
+            <p key={active}>
               <span className={styles.intro}>{scene.caption[0]}</span>{' '}
               <span className={styles.detail}>
                 <svg
@@ -509,7 +525,7 @@ export function HeroSection() {
           >
             <AnimatePresence initial={false} custom={direction}>
               <motion.div
-                key={current}
+                key={active}
                 variants={titleMotion}
                 custom={direction}
                 initial={reduced ? false : 'enter'}
@@ -533,7 +549,7 @@ export function HeroSection() {
             className={styles.rail}
             style={reduced ? {} : { opacity: rail, visibility: railVisibility }}
           >
-            <div className={styles.controls} data-ready={ready.length > 1}>
+            <div className={styles.controls} data-ready={ready.length > 0}>
               {scenes.map(({ title }, i) => (
                 <button
                   type="button"
@@ -543,15 +559,15 @@ export function HeroSection() {
                   data-umami-event-slide={title}
                   data-umami-event-previous={scene.title}
                   disabled={ready.length === 0}
-                  aria-pressed={current === i}
+                  aria-pressed={active === i}
                   aria-label={`${title.toLocaleLowerCase('tr')} görselini göster`}
                   onClick={() => select(i)}
                 >
                   <span>
-                    {current === i ? (
+                    {active === i ? (
                       <motion.i style={{ scaleX: reduced ? 1 : fill }} />
                     ) : (
-                      !reduced && i < current && <i />
+                      !reduced && i < active && <i />
                     )}
                   </span>
                 </button>
@@ -570,7 +586,7 @@ export function HeroSection() {
                       : 'Görsel geçişlerini durdur'
                   }
                   onClick={() => {
-                    if (paused && scrollYProgress.get() > 0) select(current)
+                    if (paused && scrollYProgress.get() > 0) select(active)
                     setPaused(!paused)
                   }}
                 >

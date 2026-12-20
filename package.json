@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "bun run check && next build",
     "start": "next start",
+    "images:prepare": "bun scripts/prepare-images.ts",
     "test:seo": "bun tests/seo-http.js",
     "lint": "biome lint --write ./src",
     "format": "biome format --write ./src",
@@ -27,6 +28,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "sharp": "0.35.6",
     "typescript": "^7.1.2"
   }
 }

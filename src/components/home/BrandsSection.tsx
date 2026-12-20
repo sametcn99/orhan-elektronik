@@ -21,39 +21,15 @@ export default function BrandsSection() {
       aria-label="Kullandığımız markalar"
       className={styles.brands}
     >
-      {/* Some logos have a white canvas and others are transparent. Keep
-          both kinds of negative space when applying a single ink colour. */}
-      <svg width="0" height="0" aria-hidden="true" className={styles.filters}>
-        <defs>
-          <filter id="brand-ink" colorInterpolationFilters="sRGB">
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0
-                      0 0 0 0 0
-                      0 0 0 0 0
-                      -1.65 -1.65 -1.65 0 4.95"
-              result="ink"
-            />
-            <feComposite
-              in="ink"
-              in2="SourceAlpha"
-              operator="in"
-              result="mask"
-            />
-            <feFlood floodColor="#727477" />
-            <feComposite in2="mask" operator="in" />
-          </filter>
-        </defs>
-      </svg>
       <Reveal as="ul" className={`site-width ${styles.row}`}>
-        {brands.map(({ slug, name, logo }) => (
+        {brands.map(({ slug, name }) => (
           <li key={slug}>
             <span style={{ width: logoWidths[slug] }}>
               <Image
-                src={logo}
+                src={`/brands/ink/${slug}.webp`}
                 alt={name}
                 fill
-                style={{ filter: 'url(#brand-ink)' }}
+                fetchPriority="low"
                 unoptimized
               />
             </span>

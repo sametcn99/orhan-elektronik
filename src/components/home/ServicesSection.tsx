@@ -25,7 +25,9 @@ const orderedServices = [...services].sort(
 )
 
 export function ServicesSection() {
-  const { section, near } = useSectionPhotos()
+  // On touch screens the section sits immediately under the first frame.
+  // Wait until the visitor actually starts leaving the hero.
+  const { section, near } = useSectionPhotos('-1px')
   const stage = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const travel = useRef(0)

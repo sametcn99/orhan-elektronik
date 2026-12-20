@@ -55,6 +55,7 @@ export function ServiceCard({
       <div className={styles.cover}>
         <SectionPhoto
           near={near}
+          defer={location === 'catalog' && !lead}
           alt=""
           src={service.image}
           fill

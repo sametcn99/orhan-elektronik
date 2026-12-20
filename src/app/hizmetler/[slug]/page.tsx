@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
@@ -9,6 +8,7 @@ import {
 } from '@/components/seo/JsonLd'
 import { HomeSectionLink } from '@/components/ui/HomeSectionLink'
 import { Reveal } from '@/components/ui/Motion'
+import { SectionPhoto } from '@/components/ui/SectionPhoto'
 import { SITE_NAME, SITE_URL } from '@/config/site'
 import { descriptions, pathFor } from '@/data/gallery'
 import { services } from '@/data/services'
@@ -107,17 +107,13 @@ export default async function ServiceDetailPage({
           <p className={styles.lead}>{service.description}</p>
         </header>
         <div className={styles.photo}>
-          <Image
+          <SectionPhoto
             src={service.image}
             alt={imageAlt}
             fill
             loading="eager"
             fetchPriority="high"
             sizes="(max-width: 900px) 92vw, (max-width: 1650px) 50vw, 800px"
-            unoptimized={
-              service.image.startsWith('/services/') &&
-              service.image.endsWith('.webp')
-            }
           />
         </div>
         <ul className={styles.highlights}>
@@ -154,7 +150,8 @@ export default async function ServiceDetailPage({
           aria-label={`${descriptions[galleryPhoto]} · Uygulamalarımızı gör`}
           className={styles.installation}
         >
-          <Image
+          <SectionPhoto
+            defer
             src={pathFor(galleryPhoto)}
             alt={descriptions[galleryPhoto]}
             fill

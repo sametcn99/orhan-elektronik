@@ -4,11 +4,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import { useQuietMotion } from '@/components/ui/Motion'
+import { saveData } from '@/components/ui/photoPreview'
 import { SectionPhoto, useSectionPhotos } from '@/components/ui/SectionPhoto'
 import { type Category, categories, fullArchive } from '@/data/applications'
 import { sectionIds } from '@/data/constants'
 import styles from './GallerySection.module.css'
-import { prepareArchive, saveData } from './galleryPreview'
+import { coverSizes } from './galleryPreview'
 
 const loadViewer = () => import('./GalleryViewer')
 const GalleryViewer = dynamic(loadViewer, {
@@ -21,11 +22,6 @@ const GalleryViewer = dynamic(loadViewer, {
     />
   ),
 })
-function warm(category: Category) {
-  if (saveData()) return
-  void loadViewer().catch(() => {})
-  prepareArchive(category)
-}
 
 type Selection = {
   category: Category
@@ -39,7 +35,7 @@ export function GallerySection() {
   const [selection, setSelection] = useState<Selection | null>(null)
 
   useEffect(() => {
-    if (near) warm(fullArchive)
+    if (near && !saveData()) void loadViewer().catch(() => {})
   }, [near])
   function open(category: Category, opener: HTMLButtonElement) {
     const box = opener.getBoundingClientRect()
@@ -104,10 +100,6 @@ export function GallerySection() {
                 data-umami-event-position={i + 1}
                 className={styles.preview}
                 aria-haspopup="dialog"
-                onFocus={() => warm(category)}
-                onPointerEnter={(e) => {
-                  if (e.pointerType === 'mouse') warm(category)
-                }}
                 onClick={(e) => open(category, e.currentTarget)}
                 initial={false}
                 whileInView={
@@ -125,7 +117,7 @@ export function GallerySection() {
                   fill
                   src={photo.src}
                   alt=""
-                  sizes="(max-width: 620px) 45vw, (max-width: 1020px) 32vw, 23vw"
+                  sizes={coverSizes(i)}
                 />
                 <span className={styles.label}>{category.title}</span>
                 {photo.representative && (

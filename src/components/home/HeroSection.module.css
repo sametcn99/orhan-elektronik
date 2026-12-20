@@ -74,6 +74,15 @@
   z-index: -1;
   overflow: hidden;
 }
+.backdrop {
+  background: var(--poster, none) 60% 37% / cover;
+}
+@media (max-aspect-ratio: 4 / 5) {
+  .backdrop {
+    background-image: var(--poster-portrait, none);
+    background-position: 80% center;
+  }
+}
 .backdrop img {
   opacity: 0;
   object-fit: cover;

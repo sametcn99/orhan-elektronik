@@ -1,25 +1,18 @@
-import { getImageProps } from 'next/image'
-import type { Category } from '@/data/applications'
+export function coverSizes(index: number) {
+  const tablet = [3, 4, 8, 9].includes(index) ? '45vw' : '30vw'
+  const desktop =
+    index === 0 || index === 8
+      ? '(max-width: 1655px) 24vw, 386px'
+      : '(max-width: 1655px) 16vw, 252px'
+  return `(max-width: 620px) 45vw, (max-width: 1020px) ${tablet}, ${desktop}`
+}
 
-export const thumbnailSizes = (count: number) =>
-  count === 1 ? '80vw' : '(max-width: 650px) 45vw, 28vw'
-export const saveData = () =>
-  !!(navigator as Navigator & { connection?: { saveData?: boolean } })
-    .connection?.saveData
-export function prepareArchive({ photos }: Category) {
-  if (saveData()) return
-  for (const { src, width, height } of photos.slice(0, 2)) {
-    const { props } = getImageProps({
-      src,
-      width,
-      height,
-      alt: '',
-      sizes: thumbnailSizes(photos.length),
-    })
-    const image = new Image()
-    image.fetchPriority = 'low'
-    image.sizes = props.sizes || ''
-    image.srcset = props.srcSet || ''
-    image.src = props.src
-  }
+// Match the CSS column count, including small collections and the
+// maximum archive width.
+export function thumbnailSizes(count: number) {
+  if (count === 1) return 'min(94vw, 115svh)'
+  if (count === 2) return '(max-width: 1745px) 46vw, 810px'
+  if (count === 3)
+    return '(max-width: 740px) 46vw, (max-width: 1380px) 31vw, 423px'
+  return '(max-width: 740px) 46vw, (max-width: 1000px) 31vw, (max-width: 1745px) 23vw, 398px'
 }

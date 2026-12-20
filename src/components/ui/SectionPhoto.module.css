@@ -1,0 +1,24 @@
+.frame {
+  position: absolute;
+  inset: 0;
+  background: var(--line) var(--photo-position, center) / cover no-repeat;
+}
+.frame img {
+  object-fit: cover;
+  object-position: var(--photo-position, center);
+}
+@media (scripting: enabled) {
+  .frame img[data-reveal]:not([data-decoded]) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame img[data-reveal][data-decoded] {
+    animation: develop 280ms ease-out;
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -2,9 +2,6 @@
   background: var(--paper);
 }
 
-.filters {
-  position: absolute;
-}
 .row {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));

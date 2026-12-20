@@ -4,17 +4,24 @@ import Image, { getImageProps } from 'next/image'
 import {
   type KeyboardEvent,
   type PointerEvent,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 import { track } from '@/components/track'
 import { useQuietMotion } from '@/components/ui/Motion'
+import {
+  previewUrl,
+  recoverPhoto,
+  saveData,
+} from '@/components/ui/photoPreview'
 import type { Category } from '@/data/applications'
+import archivePreviews from '@/data/archivePreviews.json'
 import { GalleryFilter } from './GalleryFilter'
 import styles from './GalleryViewer.module.css'
 
-import { saveData, thumbnailSizes } from './galleryPreview'
+import { thumbnailSizes } from './galleryPreview'
 
 const paths = {
   ArrowBackRounded: 'M20 12H4m7-7-7 7 7 7',
@@ -101,7 +108,27 @@ export default function GalleryViewer({
   const wheel = useRef(-Infinity)
   const gesture = useRef<'pan' | 'pinch' | null>(null)
 
-  const [preview, setPreview] = useState('')
+  // Reuse the decoded thumbnail, even with caching disabled. Using its
+  // currentSrc as a CSS background could trigger a second network request.
+  const selectedImage = useRef<HTMLImageElement | null>(null)
+  const copyPreview = useCallback((canvas: HTMLCanvasElement | null) => {
+    if (!canvas) return
+    const image = selectedImage.current
+    selectedImage.current = null
+    if (!image?.complete || !image.naturalWidth) return
+    const context = canvas.getContext('2d')
+    if (!context) return
+    const scale = Math.min(
+      1,
+      640 / Math.max(image.naturalWidth, image.naturalHeight),
+    )
+    canvas.width = Math.round(image.naturalWidth * scale)
+    canvas.height = Math.round(image.naturalHeight * scale)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+    canvas.style.backgroundImage = 'none'
+  }, [])
+  const [failed, setFailed] = useState(false)
+  const poster = previewUrl(photo.src, archivePreviews)
   function trackPhoto(action: string, method: string) {
     track('gallery_view', {
       location: 'gallery_viewer',
@@ -171,7 +198,7 @@ export default function GalleryViewer({
     fingers.current.clear()
     start.current = null
     setView(fitted)
-    if (!showAll) setPreview('')
+    setFailed(false)
     setDirection(showAll || reduced ? 0 : Math.sign(next - index))
     setIndex(target)
     setShowAll(false)
@@ -365,8 +392,7 @@ export default function GalleryViewer({
           className={styles.ambience}
           aria-hidden="true"
           style={{
-            backgroundImage:
-              showAll && saveData() ? undefined : `url("${photo.src}")`,
+            backgroundImage: poster ? `url("${poster}")` : undefined,
           }}
         />
         <div className={styles.toolbar}>
@@ -440,12 +466,13 @@ export default function GalleryViewer({
                 <button
                   type="button"
                   key={item.id}
+                  style={{
+                    backgroundImage: `url("${previewUrl(item.src, archivePreviews)}")`,
+                  }}
                   ref={index === i ? thumbnail : undefined}
                   onClick={(event) => {
-                    setPreview(
-                      event.currentTarget.querySelector('img')?.currentSrc ??
-                        '',
-                    )
+                    selectedImage.current =
+                      event.currentTarget.querySelector('img')
                     select(i)
                   }}
                   data-photo={item.id}
@@ -469,6 +496,10 @@ export default function GalleryViewer({
                       sizes: thumbnailSizes(photos.length),
                     }).props}
                     alt={item.alt}
+                    onLoad={(e) => {
+                      e.currentTarget.dataset.decoded = ''
+                    }}
+                    onError={(e) => recoverPhoto(e.currentTarget, item.src)}
                   />
                   {item.representative && (
                     <span className={styles.tag}>Temsilî görsel</span>
@@ -519,11 +550,6 @@ export default function GalleryViewer({
                 <motion.span
                   key={photo.id}
                   className={styles.slide}
-                  style={{
-                    background: preview
-                      ? `center / contain no-repeat url("${preview}")`
-                      : undefined,
-                  }}
                   initial={{ opacity: 0, x: direction * 32 }}
                   animate={{ opacity: 1, x: 0 }}
                   variants={{
@@ -532,40 +558,64 @@ export default function GalleryViewer({
                   exit="leaving"
                   transition={{ duration: reduced ? 0 : 0.24, ease: easing }}
                 >
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    onLoad={(e) => {
-                      if (
-                        !e.currentTarget.isConnected ||
-                        e.currentTarget.parentElement?.nextElementSibling
-                      )
-                        return
-                      setPreview('')
-                      if (photos.length > 1 && !saveData()) {
-                        const next = new window.Image()
-                        next.fetchPriority = 'low'
-                        next.src = photos[(index + 1) % photos.length].src
-                      }
-                    }}
-                    unoptimized
-                    fill
-                    loading="eager"
-                    draggable={false}
-                    style={{
-                      transform:
-                        'translate(' +
-                        view.x +
-                        'px,' +
-                        view.y +
-                        'px) scale(' +
-                        view.zoom +
-                        ')',
-                    }}
+                  <canvas
+                    className={styles.proof}
+                    inert
+                    ref={copyPreview}
+                    style={{ backgroundImage: `url("${poster}")` }}
                   />
+                  {!failed && (
+                    <Image
+                      src={photo.src}
+                      fetchPriority="high"
+                      onErrorCapture={(e) => {
+                        if (!e.currentTarget.parentElement?.nextElementSibling)
+                          setFailed(true)
+                      }}
+                      alt={photo.alt}
+                      onLoad={(e) => {
+                        if (
+                          !e.currentTarget.isConnected ||
+                          e.currentTarget.parentElement?.nextElementSibling
+                        )
+                          return
+                        e.currentTarget.dataset.decoded = ''
+                        if (photos.length > 1 && !saveData()) {
+                          const next = new window.Image()
+                          next.fetchPriority = 'low'
+                          next.src = photos[(index + 1) % photos.length].src
+                        }
+                      }}
+                      unoptimized
+                      fill
+                      loading="eager"
+                      draggable={false}
+                      style={{
+                        transform:
+                          'translate(' +
+                          view.x +
+                          'px,' +
+                          view.y +
+                          'px) scale(' +
+                          view.zoom +
+                          ')',
+                      }}
+                    />
+                  )}
                 </motion.span>
               </AnimatePresence>
             </button>
+            {failed && (
+              <button
+                type="button"
+                className={styles.retry}
+                data-umami-event="gallery_retry"
+                data-umami-event-photo={photo.id}
+                onClick={() => setFailed(false)}
+              >
+                Fotoğraf yüklenemedi. Tekrar dene
+              </button>
+            )}
             <div className={styles.navigation}>
               {photos.length > 1 && (
                 <button

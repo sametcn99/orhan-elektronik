@@ -102,7 +102,7 @@ export function InstagramSection() {
                   src={pathFor(id)}
                   alt={descriptions[id]}
                   fill
-                  sizes="(max-width:760px) 35vw,21vw"
+                  sizes="(max-width: 760px) 31vw, (max-width: 1920px) 18vw, 346px"
                 />
               </motion.div>
             )
