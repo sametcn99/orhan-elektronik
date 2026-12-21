@@ -20,9 +20,8 @@ import styles from './Header.module.css'
 type MenuLocation = 'header' | 'mobile_menu'
 
 const shortcutCount = 3
-function menuOrder(location: MenuLocation, index: number) {
-  if (location === 'mobile_menu')
-    return { '--menu-index': index } as CSSProperties
+function menuOrder(index: number) {
+  return { '--menu-index': index } as CSSProperties
 }
 
 export function Header() {
@@ -157,7 +156,7 @@ export function Header() {
   const servicesLink = (location: MenuLocation) => (
     <Link
       href="/hizmetler"
-      style={menuOrder(location, 0)}
+      style={location === 'mobile_menu' ? menuOrder(0) : undefined}
       data-umami-event="navigation_click"
       data-umami-event-location={location}
       data-umami-event-destination="services"
@@ -169,7 +168,7 @@ export function Header() {
   const navigation = (location: MenuLocation) => (
     <>
       <HomeSectionLink
-        style={menuOrder(location, 1)}
+        style={location === 'mobile_menu' ? menuOrder(1) : undefined}
         data-umami-event="navigation_click"
         data-umami-event-location={location}
         data-umami-event-destination="gallery"
@@ -179,7 +178,7 @@ export function Header() {
       </HomeSectionLink>
       <IntentLink
         href="/iletisim"
-        style={menuOrder(location, 2)}
+        style={location === 'mobile_menu' ? menuOrder(2) : undefined}
         data-umami-event="navigation_click"
         data-umami-event-location={location}
         data-umami-event-destination="contact"
@@ -193,7 +192,9 @@ export function Header() {
     services.map(({ slug, cardTitle }, index) => (
       <IntentLink
         key={slug}
-        style={menuOrder(location, shortcutCount + index)}
+        style={menuOrder(
+          location === 'mobile_menu' ? shortcutCount + index : index,
+        )}
         data-umami-event="service_click"
         data-umami-event-location={location}
         data-umami-event-service={slug}
@@ -227,6 +228,7 @@ export function Header() {
             <details
               ref={catalog}
               className={styles.catalog}
+              style={{ '--menu-last': services.length - 1 } as CSSProperties}
               onToggle={syncExpanded}
             >
               <summary
