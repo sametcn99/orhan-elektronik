@@ -2,7 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { track } from '@/components/track'
 import { HomeSectionLink } from '@/components/ui/HomeSectionLink'
 import { IntentLink } from '@/components/ui/IntentLink'
@@ -12,6 +18,12 @@ import { services } from '@/data/serviceCards'
 import styles from './Header.module.css'
 
 type MenuLocation = 'header' | 'mobile_menu'
+
+const shortcutCount = 3
+function menuOrder(location: MenuLocation, index: number) {
+  if (location === 'mobile_menu')
+    return { '--menu-index': index } as CSSProperties
+}
 
 export function Header() {
   const pathname = usePathname()
@@ -145,6 +157,7 @@ export function Header() {
   const servicesLink = (location: MenuLocation) => (
     <Link
       href="/hizmetler"
+      style={menuOrder(location, 0)}
       data-umami-event="navigation_click"
       data-umami-event-location={location}
       data-umami-event-destination="services"
@@ -156,6 +169,7 @@ export function Header() {
   const navigation = (location: MenuLocation) => (
     <>
       <HomeSectionLink
+        style={menuOrder(location, 1)}
         data-umami-event="navigation_click"
         data-umami-event-location={location}
         data-umami-event-destination="gallery"
@@ -165,6 +179,7 @@ export function Header() {
       </HomeSectionLink>
       <IntentLink
         href="/iletisim"
+        style={menuOrder(location, 2)}
         data-umami-event="navigation_click"
         data-umami-event-location={location}
         data-umami-event-destination="contact"
@@ -178,6 +193,7 @@ export function Header() {
     services.map(({ slug, cardTitle }, index) => (
       <IntentLink
         key={slug}
+        style={menuOrder(location, shortcutCount + index)}
         data-umami-event="service_click"
         data-umami-event-location={location}
         data-umami-event-service={slug}
@@ -269,6 +285,11 @@ export function Header() {
           id="mobile-menu"
           ref={menu}
           className={styles.mobile}
+          style={
+            {
+              '--menu-last': shortcutCount + services.length - 1,
+            } as CSSProperties
+          }
           onToggle={syncExpanded}
         >
           <summary
