@@ -30,7 +30,6 @@
 }
 .desktop,
 .services,
-.shortcuts,
 .tel,
 .header summary {
   display: flex;
@@ -48,7 +47,7 @@
 }
 .desktop > a,
 .services > a,
-.shortcuts > a {
+.fullscreen a {
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -118,14 +117,14 @@
 }
 .services > a:is(:hover, [aria-current]),
 .services:has([open]) > a,
-.desktop > a:is(:hover, [aria-current]),
-.shortcuts > a:hover {
+.desktop > a:is(:hover, [aria-current]) {
   text-decoration: underline;
   text-underline-offset: 6px;
   text-decoration-thickness: 1px;
 }
 
-.sheet > a:is(:hover, [aria-current]) {
+.sheet > a:is(:hover, [aria-current]),
+.fullscreen a:is(:hover, [aria-current]) {
   color: var(--copper);
 }
 .catalog .sheet {
@@ -150,9 +149,15 @@
   }
 
   /* Keep the panel visible during the exit without delaying the native toggle. */
+  .mobile::details-content,
   .catalog::details-content {
     transition: content-visibility 230ms allow-discrete;
   }
+  .mobile summary span::before,
+  .mobile summary span::after {
+    transition: transform 230ms ease;
+  }
+  .mobile .fullscreen,
   .catalog .sheet {
     clip-path: inset(0 0 100% 0);
     opacity: 0;
@@ -161,6 +166,7 @@
       clip-path 230ms cubic-bezier(0.55, 0, 0.8, 0.35),
       opacity 170ms ease-in 60ms;
   }
+  .mobile[open] .fullscreen,
   .catalog[open] .sheet {
     clip-path: inset(0 0 -80px 0);
     opacity: 1;
@@ -187,7 +193,11 @@
     padding-left: 0.3em;
   }
 }
-@media (max-width: 890px) {
+@media (max-width: 1024px), (max-width: 1440px) and (pointer: coarse) {
+  html:has(.mobile[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .bar {
     grid-template-columns: 1fr auto auto;
     gap: 0.7rem;
@@ -226,21 +236,70 @@
   .mobile[open] summary span::after {
     transform: translateY(-0.85px) rotate(-45deg);
   }
+  .fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100dvh;
+    padding-top: calc(var(--header-height) - 1px);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .menuBody {
+    --gutter: calc((100% - var(--page-width)) / 2);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+    padding-inline: max(var(--gutter), env(safe-area-inset-left))
+      max(var(--gutter), env(safe-area-inset-right));
+    padding-block: 3dvh max(3dvh, env(safe-area-inset-bottom));
+    line-height: 1.15;
+  }
   .shortcuts {
-    justify-content: space-between;
+    flex: none;
+    padding-bottom: 2dvh;
+    margin-bottom: 1.5dvh;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 0.65rem;
-    margin-bottom: 0.75rem;
-    font-size: 1rem;
-    font-weight: 560;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.9rem, min(9.5vw, 4.5dvh), 2.75rem);
+    font-weight: 535;
+    letter-spacing: -0.05em;
   }
-  .sheet > a {
-    font-size: clamp(1.25rem, 4.8vw, 1.6rem);
-    min-height: 2.3em;
+  .shortcuts a {
+    min-height: max(44px, 6.3dvh);
   }
-  .sheet {
-    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  .mobileServices {
+    display: grid;
+    grid-auto-rows: minmax(44px, 1fr);
+    flex: 1 0 auto;
+    font-size: clamp(1.1rem, 4.9vw, 1.45rem);
+    font-weight: 490;
+    letter-spacing: -0.035em;
+  }
+  @media (min-width: 700px) {
+    .menuBody {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      column-gap: 5vw;
+      padding-block: 5dvh max(5dvh, env(safe-area-inset-bottom));
+    }
+    .shortcuts {
+      padding: 0;
+      margin: 0;
+      border: none;
+      font-size: clamp(2rem, 5vw, 4rem);
+    }
+    .shortcuts a {
+      min-height: max(1.55em, 8dvh);
+    }
+    .mobileServices {
+      font-size: clamp(1.15rem, 2.6vw, 1.8rem);
+    }
+    .mobileServices a + a {
+      border-top: 1px solid var(--line);
+    }
   }
 }
 @media (max-width: 540px) {

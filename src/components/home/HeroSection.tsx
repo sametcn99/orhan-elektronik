@@ -287,6 +287,7 @@ export function HeroSection() {
     return () => query.removeEventListener('change', update)
   }, [])
   const [paused, setPaused] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [visible, setVisible] = useState(false)
   const [ready, setReady] = useState<number[]>([])
   const [preload, setPreload] = useState(0)
@@ -352,7 +353,7 @@ export function HeroSection() {
   useMotionValueEvent(sceneIndex, 'change', (index) => {
     if (!reduced) show(index)
   })
-  const playing = !paused && !reduced && ready.length > 0
+  const playing = !paused && !menuOpen && !reduced && ready.length > 0
   // Keep the nearest decoded frame in view if the requested image is still loading.
   const background =
     !ready.length || ready.includes(active)
@@ -373,6 +374,10 @@ export function HeroSection() {
     }
     const element = hero.current
     if (!element) return
+    const menu = document.querySelector<HTMLDetailsElement>('#mobile-menu')
+    const syncMenu = () => setMenuOpen(Boolean(menu?.open))
+    syncMenu()
+    menu?.addEventListener('toggle', syncMenu)
     let intersects = false
     const sync = () => setVisible(intersects && !document.hidden)
     const observer = new IntersectionObserver(([entry]) => {
@@ -385,6 +390,7 @@ export function HeroSection() {
     document.addEventListener('visibilitychange', sync)
     return () => {
       observer.disconnect()
+      menu?.removeEventListener('toggle', syncMenu)
       media.removeEventListener('change', preference)
       document.removeEventListener('visibilitychange', sync)
     }

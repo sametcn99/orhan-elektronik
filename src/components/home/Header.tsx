@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { track } from '@/components/track'
 import { HomeSectionLink } from '@/components/ui/HomeSectionLink'
 import { IntentLink } from '@/components/ui/IntentLink'
@@ -19,6 +19,7 @@ export function Header() {
   const [atTop, setAtTop] = useState(true)
   const [phoneVisible, setPhoneVisible] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
+  const menuBody = useRef<HTMLDivElement>(null)
   const catalog = useRef<HTMLDetailsElement>(null)
   const [expanded, setExpanded] = useState(false)
   const menuTimer = useRef<number | undefined>(undefined)
@@ -55,6 +56,18 @@ export function Header() {
     }, 160)
   }
 
+  useLayoutEffect(() => {
+    if (!expanded || !menu.current?.open) return
+    if (menuBody.current) menuBody.current.scrollTop = 0
+    const background = document.querySelectorAll<HTMLElement>(
+      'body > :is(main, footer, .skip-to-content):not([inert])',
+    )
+    for (const element of background) element.inert = true
+    return () => {
+      for (const element of background) element.inert = false
+    }
+  }, [expanded])
+
   useEffect(() => {
     function close() {
       window.clearTimeout(menuTimer.current)
@@ -79,11 +92,14 @@ export function Header() {
       }
     }
     function outside(e: Event) {
-      for (const dropdown of [menu.current, catalog.current]) {
-        if (dropdown?.open && !dropdown.contains(e.target as Node)) {
-          dropdown.open = false
-        }
-      }
+      const target = e.target as Node
+      if (
+        menu.current?.open &&
+        !menu.current.closest('header')?.contains(target)
+      )
+        menu.current.open = false
+      if (catalog.current?.open && !catalog.current.contains(target))
+        catalog.current.open = false
     }
     function chosen(e: MouseEvent) {
       if (e.target instanceof Element && e.target.closest('a')) close()
@@ -94,8 +110,10 @@ export function Header() {
         hero ? hero.getBoundingClientRect().top >= -32 : window.scrollY < 32,
       )
     }
-    const desktop = window.matchMedia('(min-width: 891px)')
-    desktop.addEventListener('change', close)
+    const compact = window.matchMedia(
+      '(max-width: 1024px), (max-width: 1440px) and (pointer: coarse)',
+    )
+    compact.addEventListener('change', close)
     close()
     sync()
     setPhoneVisible(false)
@@ -113,7 +131,7 @@ export function Header() {
     document.addEventListener('click', chosen)
     return () => {
       window.clearTimeout(menuTimer.current)
-      desktop.removeEventListener('change', close)
+      compact.removeEventListener('change', close)
       observer.disconnect()
       window.removeEventListener('scroll', sync)
       window.removeEventListener('resize', sync)
@@ -247,7 +265,12 @@ export function Header() {
             <span>{contactInfo.phone}</span>
           </a>
         )}
-        <details ref={menu} className={styles.mobile} onToggle={syncExpanded}>
+        <details
+          id="mobile-menu"
+          ref={menu}
+          className={styles.mobile}
+          onToggle={syncExpanded}
+        >
           <summary
             data-umami-event="menu_toggle"
             data-umami-event-location="mobile_menu"
@@ -258,12 +281,16 @@ export function Header() {
           >
             <span />
           </summary>
-          <nav aria-label="Mobil menü" className={styles.sheet}>
-            <div className={styles.shortcuts}>
-              {servicesLink('mobile_menu')}
-              {navigation('mobile_menu')}
+          <nav aria-label="Mobil menü" className={styles.fullscreen}>
+            <div ref={menuBody} className={styles.menuBody}>
+              <div className={styles.shortcuts}>
+                {servicesLink('mobile_menu')}
+                {navigation('mobile_menu')}
+              </div>
+              <div className={styles.mobileServices}>
+                {allServices('mobile_menu')}
+              </div>
             </div>
-            {allServices('mobile_menu')}
           </nav>
         </details>
       </div>
