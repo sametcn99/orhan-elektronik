@@ -6,6 +6,7 @@ import { HEADER_HEIGHT, sectionIds } from '@/data/constants'
 import { services } from '@/data/serviceCards'
 import { ServiceCard } from '../ui/ServiceCard'
 import styles from './ServicesSection.module.css'
+import { bindServiceSwipe } from './serviceSwipe'
 
 // Keep the catalog independent of the order used to lead into the gallery.
 const order = [
@@ -40,6 +41,8 @@ export function ServicesSection() {
     if (!root || !panel || !row) return
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const singleCard = window.matchMedia('(max-width: 680px)')
+    let unbindSwipe: (() => void) | undefined
     let lastOffset = -1
     let inset = 0
     let frame = 0
@@ -80,11 +83,22 @@ export function ServicesSection() {
         root.style.removeProperty('height')
         row.style.removeProperty('transform')
         lastOffset = -1
+        unbindSwipe?.()
+        unbindSwipe = undefined
         travel.current = 0
         return
       }
       inset = (panel.clientWidth - row.clientWidth) / 2
       lastOffset = -1
+      if (
+        distance !== travel.current ||
+        singleCard.matches !== Boolean(unbindSwipe)
+      ) {
+        unbindSwipe?.()
+        unbindSwipe = singleCard.matches
+          ? bindServiceSwipe(root, row, distance)
+          : undefined
+      }
       travel.current = distance
       // Sticky ends when the last image reaches the right content margin.
       root.style.height = `${panel.offsetHeight + distance}px`
@@ -156,6 +170,7 @@ export function ServicesSection() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       disposed = true
+      unbindSwipe?.()
       observer.disconnect()
       preload.disconnect()
       visibility.disconnect()
